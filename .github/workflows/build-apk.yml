@@ -39,6 +39,8 @@ jobs:
       - name: Apply Custom App Icon
         run: |
           if [ -f "alshami-class-manager-icon.png" ]; then
+            rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+            rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
             for dir in android/app/src/main/res/mipmap-*; do
               cp alshami-class-manager-icon.png "$dir/ic_launcher.png"
               cp alshami-class-manager-icon.png "$dir/ic_launcher_round.png"
