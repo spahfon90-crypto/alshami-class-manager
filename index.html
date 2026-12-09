@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>إدارة الصف - الشامي</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="theme-color" content="#6a0d45">
 <style>
   :root {
     --primary: #6a0d45;
@@ -608,9 +613,38 @@
     <span class="date-greg" id="greg-display"></span>
   </div>
   <div class="home-center">
-    <div id="enter-btn" class="enter-card" onclick="navigate('screen-years', 'العام الدراسي')">
-      <div class="icon"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#6a0d45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 12h6"/><path d="M9 16h6"/></svg></div>
-      <span>دخول</span>
+    <div id="enter-btn" class="enter-card" onclick="navigate('screen-years', 'العام الدراسي')" style="padding:20px 26px; border-radius:22px; border:2.5px solid #1b8a3d; background:linear-gradient(180deg,#ffffff 0%,#f4fbf4 100%); box-shadow:0 8px 20px rgba(27,138,61,0.16);">
+      <div class="icon" style="margin-bottom:12px;">
+        <svg width="168" height="122" viewBox="0 0 220 160" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="6" width="208" height="148" rx="22" fill="#0b0f17" stroke="#1f2937" stroke-width="3"/>
+          <rect x="17" y="16" width="186" height="128" rx="14" fill="#eef9eb"/>
+          <!-- الصف 1: علامة صح زاهية + شريط أزرق + رقم أخضر -->
+          <path d="M29 44 L37 52 L51 34" fill="none" stroke="#16a34a" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="64" y="38" width="66" height="12" rx="3" fill="#1e3a8a"/>
+          <text x="142" y="51" font-family="Georgia, 'Times New Roman', serif" font-weight="800" font-size="25" fill="#15803d">10</text>
+          <!-- الصف 2: دائرة حمراء و X + شريط أزرق + رقم أحمر -->
+          <circle cx="40" cy="81" r="13" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+          <path d="M35.5 76.5 L44.5 85.5 M44.5 76.5 L35.5 85.5" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+          <rect x="64" y="75" width="54" height="12" rx="3" fill="#1e3a8a"/>
+          <text x="142" y="88" font-family="Georgia, 'Times New Roman', serif" font-weight="800" font-size="25" fill="#991b1b">05</text>
+          <!-- الصف 3: أيقونة لطيفة خضراء زاهية + شريط أزرق + رقم ذهبي داكن -->
+          <g transform="translate(27, 102)">
+            <circle cx="7" cy="4" r="3" fill="#16a34a"/>
+            <circle cx="19" cy="4" r="3" fill="#16a34a"/>
+            <line x1="8" y1="6" x2="10" y2="11" stroke="#15803d" stroke-width="2"/>
+            <line x1="18" y1="6" x2="16" y2="11" stroke="#15803d" stroke-width="2"/>
+            <path d="M5 24 C5 12, 21 12, 21 24 L23 29 L19 27 L16 30 L13 27 L10 30 L7 27 L3 29 Z" fill="#16a34a" stroke="#14532d" stroke-width="1.5"/>
+            <circle cx="10.5" cy="19" r="2" fill="#fff"/>
+            <circle cx="15.5" cy="19" r="2" fill="#fff"/>
+            <circle cx="10.8" cy="19" r="0.9" fill="#111"/>
+            <circle cx="15.2" cy="19" r="0.9" fill="#111"/>
+            <path d="M10.5 23.5 Q13 25.5 15.5 23.5" fill="none" stroke="#14532d" stroke-width="1.5" stroke-linecap="round"/>
+          </g>
+          <rect x="64" y="113" width="58" height="12" rx="3" fill="#1e3a8a"/>
+          <text x="142" y="126" font-family="Georgia, 'Times New Roman', serif" font-weight="800" font-size="25" fill="#856404">07</text>
+        </svg>
+      </div>
+      <span style="color:#15803d; font-size:21px; font-weight:800;">دخول</span>
     </div>
   </div>
 </div>
