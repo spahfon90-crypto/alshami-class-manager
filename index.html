@@ -3,10 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>إدارة الصف - النسخة الخامسة المطورة</title>
+<title>إدارة الصف - النسخة الخامسة (محسّنة)</title>
 <style>
   :root {
     --primary: #6a0d45;
+    --primary-dark: #4e0832;
     --bg: #f1f8f1;
     --card: #ffffff;
     --border: #d5e5d5;
@@ -17,47 +18,34 @@
     --text: #1f2937;
   }
   * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 90px; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 96px; }
 
   header { background: var(--primary); color: #fff; padding: 13px 14px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
-  .header-right { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
-  header h1 { margin: 0; font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-  .back-btn { background: rgba(255,255,255,0.22); border: none; color: #fff; padding: 6px 11px; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; }
-
-  /* شاشة القفل بكلمة المرور */
-  #lock-screen { display: none; position: fixed; inset: 0; background: var(--primary); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
-  #lock-screen.active { display: flex; }
-  .lock-card { background: #fff; width: 100%; max-width: 360px; border-radius: 14px; padding: 20px; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
-  .lock-card h2 { margin: 0 0 8px; color: var(--primary); font-size: 19px; }
-
-  /* القائمة الجانبية اليمنى لكلمة المرور وسهولة التنقل */
-  .side-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 400; }
-  .side-backdrop.active { display: block; }
-  .side-drawer { position: fixed; top: 0; right: -300px; width: 285px; max-width: 84vw; height: 100%; background: var(--card); z-index: 500; transition: right 0.22s ease; padding: 16px; overflow-y: auto; box-shadow: -4px 0 18px rgba(0,0,0,0.25); }
-  .side-drawer.active { right: 0; }
-  .side-drawer h3 { margin: 0 0 10px; color: var(--primary); font-size: 16px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-  .side-nav-btn { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 7px; font-size: 14px; font-weight: bold; color: var(--text); text-align: right; cursor: pointer; display: flex; justify-content: space-between; }
+  header h1 { margin: 0; font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 72%; }
+  .back-btn { background: rgba(255,255,255,0.22); border: none; color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; }
+  .back-btn:active { background: rgba(255,255,255,0.35); }
 
   .screen { display: none; padding: 12px; }
   .screen.active { display: block; }
 
-  /* شريط أيقونات الوصول السريع في الجهة اليمنى */
-  .quick-right-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; justify-content: flex-start; }
-  .quick-right-btn { background: #fff; border: 1.5px solid var(--primary); color: var(--primary); padding: 7px 11px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
-  .quick-right-btn.filled { background: var(--primary); color: #fff; }
-
-  .home-dates { display: flex; justify-content: space-between; padding: 10px 15px; font-weight: bold; font-size: 15px; }
+  .home-dates { display: flex; justify-content: space-between; padding: 10px 15px; font-weight: bold; font-size: 15px; background: #fff; border-bottom: 1px solid var(--border); }
   .date-hijri { color: var(--green); }
   .date-greg { color: var(--blue); }
-  .home-center { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 52vh; gap: 14px; }
+  .home-center { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 50vh; gap: 14px; }
   .enter-card { background: var(--card); border: 2px solid var(--primary); border-radius: 16px; padding: 24px 44px; text-align: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.08); user-select: none; }
   .enter-card:active { transform: scale(0.97); }
   .enter-card .icon { font-size: 46px; margin-bottom: 8px; }
   .enter-card span { font-size: 20px; font-weight: bold; color: var(--primary); }
 
-  .list-item { background: var(--card); border-bottom: 1px solid var(--border); padding: 14px 15px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 16px; font-weight: 600; user-select: none; }
+  .list-item { background: var(--card); border-bottom: 1px solid var(--border); padding: 13px 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 15px; font-weight: 600; user-select: none; gap: 8px; }
   .list-item:active { background: #eef6ee; }
+  .list-main { flex: 1; display: flex; justify-content: space-between; align-items: center; min-width: 0; }
+  .list-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .list-actions { display: inline-flex; gap: 6px; flex-shrink: 0; }
+  .mini-btn { border: none; border-radius: 6px; padding: 5px 8px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .mini-edit { background: #e0e7ff; color: var(--blue); }
+  .mini-del { background: #fee2e2; color: var(--red); }
+
   .list-container { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--card); margin-bottom: 12px; }
 
   .tabs { display: flex; background: var(--primary); }
@@ -70,7 +58,7 @@
   .btn-pdf { background: #b91c1c; }
   .btn-purple { background: var(--primary); }
   .btn-blue { background: var(--blue); }
-  .btn-green { background: var(--green); }
+  .btn-gray { background: #4b5563; }
 
   .step-card { background: #fff; border-radius: 12px; border: 1px solid var(--border); padding: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
   .step-seq { text-align: center; font-size: 24px; font-weight: 800; color: #111; }
@@ -106,7 +94,7 @@
   th { background: #dce8dc; padding: 9px 6px; font-size: 13px; color: #222; text-align: center; border-bottom: 1px solid #c5d6c5; border-left: 1px solid #c5d6c5; white-space: nowrap; }
   th.sub-group-hdr { background: var(--primary); color: #fff; font-size: 14px; }
   td { padding: 9px 6px; border-bottom: 1px solid var(--border); border-left: 1px solid var(--border); text-align: center; font-size: 14px; }
-  td.name-col { text-align: right; font-weight: 600; cursor: pointer; color: #111; white-space: nowrap; user-select: none; }
+  td.name-col { text-align: right; font-weight: 600; cursor: pointer; color: #111; white-space: nowrap; }
   .status-badge { display: inline-block; width: 30px; height: 30px; line-height: 30px; border-radius: 50%; font-weight: bold; font-size: 15px; cursor: pointer; }
   .st-h { color: var(--green); background: #e6f4ea; }
   .st-g { color: var(--red); background: #fce8e6; }
@@ -114,6 +102,7 @@
 
   .fab { position: fixed; bottom: 16px; left: 16px; width: 52px; height: 52px; border-radius: 50%; background: var(--green); color: #fff; border: none; font-size: 28px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 90; }
   .fab-right { position: fixed; bottom: 16px; right: 16px; background: var(--primary); color: #fff; border: none; padding: 11px 14px; border-radius: 8px; font-size: 13px; font-weight: bold; box-shadow: 0 4px 10px rgba(0,0,0,0.25); cursor: pointer; z-index: 90; }
+  .fab-left-2 { position: fixed; bottom: 16px; left: 78px; background: var(--blue); color: #fff; border: none; padding: 11px 12px; border-radius: 8px; font-size: 12px; font-weight: bold; box-shadow: 0 4px 10px rgba(0,0,0,0.25); cursor: pointer; z-index: 90; }
 
   .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; padding: 16px; }
   .modal.active { display: flex; }
@@ -121,77 +110,41 @@
   .modal-content h3 { margin-top: 0; color: var(--primary); }
   .form-group { margin-bottom: 11px; }
   .form-group label { display: block; margin-bottom: 4px; font-weight: bold; font-size: 13px; }
-  .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; font-family: inherit; }
-  .btn-row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+  .btn-row { display: flex; gap: 8px; margin-top: 14px; }
   .btn { flex: 1; padding: 10px; border: none; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; }
   .btn-primary { background: var(--primary); color: #fff; }
   .btn-secondary { background: #e5e7eb; color: #333; }
-  .grade-input { width: 66px; padding: 5px; text-align: center; font-size: 15px; font-weight: bold; border: 1px solid #aaa; border-radius: 6px; }
+  .grade-input { width: 62px; padding: 5px; text-align: center; font-size: 15px; font-weight: bold; border: 1px solid #aaa; border-radius: 6px; }
   .banner { background: #fef08a; padding: 8px 10px; text-align: center; font-weight: bold; border-radius: 6px; margin-bottom: 10px; font-size: 13px; }
-  .toast { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; padding: 8px 16px; border-radius: 20px; font-size: 13px; z-index: 300; display: none; max-width: 92vw; text-align: center; }
+  .toast { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; padding: 8px 16px; border-radius: 20px; font-size: 13px; z-index: 300; display: none; max-width: 90%; text-align: center; }
 
   @media print {
-    header, .fab, .fab-right, .action-bar, .quick-right-bar, .back-btn, .step-nav, .tabs, .side-backdrop, .side-drawer, .modal, #lock-screen, #toast { display: none !important; }
+    header, .fab, .fab-right, .fab-left-2, .action-bar, .back-btn, .step-nav, .tabs, #toast, .list-actions { display: none !important; }
     body { background: #fff; padding: 0; }
     .screen.active { display: block; padding: 0; }
     .table-wrap { border: none; overflow: visible; }
     table { border: 1px solid #444; }
     th, td { border: 1px solid #666; font-size: 11px; padding: 5px; }
   }
+
+  .enter-card .icon { display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+  .choice-icon { display: flex; align-items: center; justify-content: center; min-height: 36px; margin-bottom: 4px; }
+  .item-label-wrap { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+  .item-label-wrap svg { flex-shrink: 0; }
+  .btn-pill svg { flex-shrink: 0; }
+
 </style>
 </head>
 <body>
 
-<!-- شاشة القفل بكلمة المرور -->
-<div id="lock-screen">
-  <div class="lock-card">
-    <h2>🔒 إدارة الصف</h2>
-    <p style="font-size:13px; color:#555; margin:0 0 12px;">أدخل كلمة المرور للمتابعة</p>
-    <div class="form-group">
-      <input type="password" id="lock-pass-input" placeholder="كلمة المرور" style="text-align:center;">
-    </div>
-    <button class="btn btn-primary" style="width:100%;" onclick="verifyLockPassword()">دخول</button>
-    <div id="lock-msg" style="color:var(--red); font-size:12px; margin-top:8px;"></div>
-  </div>
-</div>
-
-<!-- القائمة الجانبية اليمنى -->
-<div id="side-backdrop" class="side-backdrop" onclick="closeSideDrawer()"></div>
-<aside id="side-drawer" class="side-drawer">
-  <h3>القائمة وكلمة المرور</h3>
-  <button class="side-nav-btn" onclick="drawerJump('screen-home', 'إدارة الصف')"><span>🏠 الرئيسية</span><span>❮</span></button>
-  <button class="side-nav-btn" onclick="drawerJump('screen-years', 'العام الدراسي')"><span>📅 الأعوام الدراسية</span><span>❮</span></button>
-  <button class="side-nav-btn" onclick="drawerQuickTerm('الفصل الأول')"><span>📘 الفصل الدراسي الأول</span><span>❮</span></button>
-  <button class="side-nav-btn" onclick="drawerQuickTerm('الفصل الثاني')"><span>📗 الفصل الدراسي الثاني</span><span>❮</span></button>
-  <button class="side-nav-btn" onclick="drawerJump('screen-classes-students', 'أسماء الطلاب (الصفوف)')"><span>👨‍🎓 أسماء الطلاب</span><span>❮</span></button>
-
-  <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
-    <h3>🔐 كلمة المرور</h3>
-    <div class="form-group">
-      <label><input type="checkbox" id="chk-pass-enabled"> تفعيل قفل كلمة المرور</label>
-    </div>
-    <div class="form-group">
-      <label>تعيين / تغيير كلمة المرور</label>
-      <input type="password" id="inp-pass-value" placeholder="اكتب كلمة المرور">
-    </div>
-    <div class="btn-row">
-      <button class="btn btn-primary" onclick="saveDrawerPassword()">حفظ</button>
-      <button class="btn btn-secondary" onclick="lockAppNow()">قفل الآن</button>
-    </div>
-  </div>
-</aside>
-
 <header>
-  <div class="header-right">
-    <button class="back-btn" onclick="openSideDrawer()">☰</button>
-    <h1 id="header-title">إدارة الصف</h1>
-  </div>
-  <div class="header-actions">
-    <button id="back-btn" class="back-btn" style="display:none;" onclick="goBack()">رجوع</button>
-  </div>
+  <h1 id="header-title">إدارة الصف</h1>
+  <button id="back-btn" class="back-btn" style="display:none;" onclick="goBack()">رجوع</button>
 </header>
 
 <div id="toast" class="toast"></div>
+<input type="file" id="file-import-json" accept=".json,application/json" style="display:none;" onchange="handleImportBackupFile(event)">
 
 <!-- 1. الرئيسية -->
 <div id="screen-home" class="screen active">
@@ -201,33 +154,36 @@
   </div>
   <div class="home-center">
     <div id="enter-btn" class="enter-card" onclick="navigate('screen-years', 'العام الدراسي')">
-      <div class="icon">📋</div>
+      <div class="icon"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#6a0d45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 12h6"/><path d="M9 16h6"/></svg></div>
       <span>دخول</span>
     </div>
+    <div class="action-bar" style="justify-content:center;">
+      <button class="btn-blue btn-pill" onclick="triggerImportBackup()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>استعادة نسخة احتياطية</button>
+    </div>
   </div>
-  <button class="fab-right" onclick="exportFullBackupToDevice()">التصدير الكلي للبرنامج</button>
+  <button class="fab-right" onclick="exportBackup()">نسخ احتياطي للبيانات</button>
 </div>
 
 <!-- 2. الأعوام -->
 <div id="screen-years" class="screen">
   <div id="years-list" class="list-container"></div>
-  <button class="fab" onclick="openModal('modal-year')">+</button>
+  <button class="fab" onclick="openAddYearModal()">+</button>
 </div>
 
 <!-- 3. قائمة العام -->
 <div id="screen-year-menu" class="screen">
   <div class="list-container">
     <div class="list-item" onclick="navigate('screen-classes-students', 'أسماء الطلاب (الصفوف)')">
-      <span>👨‍🎓 أسماء الطلاب</span><span>❮</span>
+      <div class="list-main"><span class="item-label-wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6a0d45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>أسماء الطلاب</span></span><span>❮</span></div>
     </div>
     <div class="list-item" onclick="openTerm('الفصل الأول')">
-      <span>📘 الفصل الدراسي الأول</span><span>❮</span>
+      <div class="list-main"><span class="item-label-wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>الفصل الدراسي الأول</span></span><span>❮</span></div>
     </div>
     <div class="list-item" onclick="openTerm('الفصل الثاني')">
-      <span>📗 الفصل الدراسي الثاني</span><span>❮</span>
+      <div class="list-main"><span class="item-label-wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1b8a3d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>الفصل الدراسي الثاني</span></span><span>❮</span></div>
     </div>
     <div class="list-item" onclick="openAnnualConsolidatedSelect()">
-      <span>🏆 كشف عام (الفصل الأول + الفصل الثاني)</span><span>❮</span>
+      <div class="list-main"><span class="item-label-wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c79a00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span>كشف عام (الفصل الأول + الفصل الثاني)</span></span><span>❮</span></div>
     </div>
   </div>
 </div>
@@ -235,63 +191,49 @@
 <!-- 4. صفوف تسجيل الطلاب -->
 <div id="screen-classes-students" class="screen">
   <div id="classes-students-list" class="list-container"></div>
-  <button class="fab" onclick="openModal('modal-class')">+</button>
+  <button class="fab" onclick="openAddClassModal()">+</button>
 </div>
 
 <!-- 5. كشف الطلاب بالصف -->
 <div id="screen-students-roster" class="screen">
   <div id="school-info-banner" class="banner"></div>
   <div class="action-bar">
-    <button class="btn-purple btn-pill" onclick="openBulkExcelModal()">📋 نسخ الكل من اكسل</button>
-    <button class="btn-blue btn-pill" onclick="copySelectedStudents()">✔ نسخ المحددين</button>
-    <button class="btn-pdf btn-pill" onclick="deleteSelectedStudents()">🗑 حذف المحددين</button>
-    <button class="btn-excel btn-pill" onclick="exportStudentsRoster()">⬆ تصدير الطلاب</button>
-    <button class="btn-blue btn-pill" onclick="document.getElementById('inp-import-students-file').click()">⬇ استيراد الطلاب</button>
-    <input type="file" id="inp-import-students-file" accept=".json,.csv,.txt" style="display:none;" onchange="importStudentsRoster(event)">
+    <button class="btn-blue btn-pill" onclick="openBulkStudentsModal()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8"/><path d="M8 12h8"/><path d="M8 17h5"/></svg>لصق قائمة طلاب دفعة واحدة</button>
   </div>
   <div class="table-wrap">
     <table>
-      <thead><tr><th width="12%">تحديد</th><th width="12%">م</th><th>إسم الطالب</th><th width="18%">النوع</th></tr></thead>
+      <thead><tr><th width="12%">م</th><th>إسم الطالب</th><th width="18%">النوع</th><th width="22%">إدارة</th></tr></thead>
       <tbody id="roster-tbody"></tbody>
     </table>
   </div>
-  <button class="fab" onclick="openModal('modal-student')">+</button>
+  <button class="fab" onclick="openAddStudentModal()">+</button>
 </div>
 
 <!-- 6. الصفوف داخل الفصل الدراسي -->
 <div id="screen-term-classes" class="screen">
-  <div class="quick-right-bar" id="term-classes-right-bar"></div>
   <div id="term-classes-list" class="list-container"></div>
 </div>
 
 <!-- 7. شاشة الصف داخل الفصل -->
 <div id="screen-subjects" class="screen">
-  <div class="quick-right-bar">
-    <button class="quick-right-btn filled" onclick="openClassMonthsSheet()">📑 كشف الصف</button>
-    <button class="quick-right-btn" onclick="openTermAllSubjectsSheet()">📚 كشف الفصل التفصيلي</button>
-  </div>
   <div class="action-bar">
-    <button class="btn-purple btn-pill" onclick="openClassMonthsSheet()">📑 كشف الصف (من الأشهر المسجلة)</button>
-    <button class="btn-blue btn-pill" onclick="openTermAllSubjectsSheet()">📚 كشف الفصل التفصيلي (المواد)</button>
+    <button class="btn-purple btn-pill" onclick="openClassMonthsSheet()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8"/><path d="M8 12h8"/><path d="M8 17h5"/></svg>كشف الصف (من الأشهر المسجلة)</button>
+    <button class="btn-blue btn-pill" onclick="openTermAllSubjectsSheet()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8"/><path d="M8 12h8"/><path d="M8 17h5"/></svg>كشف الفصل التفصيلي (المواد)</button>
   </div>
   <div id="subjects-list" class="list-container"></div>
-  <button class="fab" onclick="openModal('modal-subject')">+</button>
+  <button class="fab" onclick="openAddSubjectModal()">+</button>
 </div>
 
 <!-- 8. الأشهر داخل المادة -->
 <div id="screen-months" class="screen">
-  <div class="quick-right-bar">
-    <button class="quick-right-btn filled" onclick="openSubjectMonthsSummary()">🧮 محصلة المادة</button>
-    <button class="quick-right-btn" onclick="openTermAllSubjectsSheet()">📚 كشف الفصل التفصيلي</button>
-  </div>
   <div class="action-bar">
-    <button class="btn-purple btn-pill" onclick="openSubjectMonthsSummary()">🧮 محصلة المادة (الفصل الأول / الأشهر)</button>
+    <button class="btn-purple btn-pill" onclick="openSubjectMonthsSummary()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 10h2"/><path d="M14 10h2"/><path d="M8 14h2"/><path d="M14 14h2"/><path d="M8 18h2"/><path d="M14 18h2"/></svg>محصلة المادة (قسمة الأشهر)</button>
   </div>
   <div id="months-list" class="list-container"></div>
-  <button class="fab" onclick="openModal('modal-month')">+</button>
+  <button class="fab" onclick="openAddMonthModal()">+</button>
 </div>
 
-<!-- 9. شاشة الشهر (المادة - شهر: الحضور / الدرجات) -->
+<!-- 9. شاشة الشهر -->
 <div id="screen-month-detail" class="screen" style="padding:0;">
   <div class="tabs">
     <div id="tab-att" class="tab active" onclick="switchMonthTab('att')">الحضور</div>
@@ -299,31 +241,23 @@
   </div>
 
   <div id="view-att" style="padding:12px;">
-    <div class="quick-right-bar">
-      <button class="quick-right-btn filled" onclick="openSubjectMonthsSummary()">🧮 محصلة المادة</button>
-      <button class="quick-right-btn" onclick="openTermAllSubjectsSheet()">📚 كشف الفصل التفصيلي</button>
-    </div>
     <div class="action-bar">
-      <button class="btn-excel btn-pill" onclick="exportMonthCombinedExcel()">📊 Excel حضور</button>
-      <button class="btn-pdf btn-pill" onclick="exportMonthCombinedPDF()">📄 PDF حضور</button>
+      <button class="btn-excel btn-pill" onclick="exportMonthCombinedExcel()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>إرسال حضور ودرجات الشهر (Excel)</button>
+      <button class="btn-pdf btn-pill" onclick="exportMonthCombinedPDF()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8"/><path d="M8 12h8"/><path d="M8 17h5"/></svg>إرسال حضور ودرجات الشهر (PDF)</button>
     </div>
     <div id="att-days-list" class="list-container"></div>
     <button class="fab" onclick="openAddDayModal()">+</button>
-    <button class="fab-right" onclick="showMonthAttStats()">📊 إحصائية الحضور</button>
+    <button class="fab-right" onclick="showMonthAttStats()">إحصائية الغياب</button>
   </div>
 
   <div id="view-grd" style="padding:12px; display:none;">
-    <div class="quick-right-bar">
-      <button class="quick-right-btn filled" onclick="openSubjectMonthsSummary()">🧮 محصلة المادة</button>
-      <button class="quick-right-btn" onclick="openTermAllSubjectsSheet()">📚 كشف الفصل التفصيلي</button>
-    </div>
     <div class="action-bar">
-      <button class="btn-excel btn-pill" onclick="exportMonthCombinedExcel()">📊 Excel درجات</button>
-      <button class="btn-pdf btn-pill" onclick="exportMonthCombinedPDF()">📄 PDF درجات</button>
+      <button class="btn-excel btn-pill" onclick="exportMonthCombinedExcel()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>إرسال حضور ودرجات الشهر (Excel)</button>
+      <button class="btn-pdf btn-pill" onclick="exportMonthCombinedPDF()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8"/><path d="M8 12h8"/><path d="M8 17h5"/></svg>إرسال حضور ودرجات الشهر (PDF)</button>
     </div>
     <div id="grd-items-list" class="list-container"></div>
-    <button class="fab" onclick="openModal('modal-grade-item')">+</button>
-    <button class="fab-right" onclick="showMonthGradeStats()">📈 درجات الشهر</button>
+    <button class="fab" onclick="openAddGradeItemModal()">+</button>
+    <button class="fab-right" onclick="showMonthGradeStats()">درجات الشهر</button>
   </div>
 </div>
 
@@ -336,20 +270,20 @@
 
     <div class="choice-grid">
       <div class="choice-box" id="box-H" onclick="pickStepStatus('H')">
-        <div class="choice-icon">✔️</div>
+        <div class="choice-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1b8a3d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="#e6f4ea"/><path d="M8.5 12.5l2.3 2.3 4.7-5.1"/></svg></div>
         <div class="choice-label c-green">حاضر</div>
         <div class="choice-sym c-green">ح</div>
         <div class="choice-cnt c-green" id="step-cnt-H">0</div>
       </div>
       <div class="choice-box" id="box-G" onclick="pickStepStatus('G')">
-        <div class="choice-icon">❌</div>
+        <div class="choice-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d92626" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="#fce8e6"/><path d="M9.5 9.5l5 5"/><path d="M14.5 9.5l-5 5"/></svg></div>
         <div class="choice-label c-red">غائب</div>
         <div class="choice-sym c-red">غ</div>
         <div class="choice-cnt c-red" id="step-cnt-G">0</div>
       </div>
       <div class="choice-box" id="box-M" onclick="pickStepStatus('M')">
-        <div class="choice-icon">🤢</div>
-        <div class="choice-label c-yellow">مريض/م</div>
+        <div class="choice-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c79a00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="#fef7e0"/><path d="M9 10h.01"/><path d="M15 10h.01"/><path d="M8.5 15.5c1-1.2 2.2-1.2 3.5 0 1.3-1.2 2.5-1.2 3.5 0"/></svg></div>
+        <div class="choice-label c-yellow">مريض</div>
         <div class="choice-sym c-yellow">م</div>
         <div class="choice-cnt c-yellow" id="step-cnt-M">0</div>
       </div>
@@ -366,7 +300,7 @@
 
     <div class="step-nav">
       <button style="background:#e5e7eb; color:#111;" onclick="prevStudentStep()">❮ السابق</button>
-      <button style="background:var(--blue); color:#fff;" onclick="navigate('screen-day-att', 'قائمة التحضير اليومي')">📋 القائمة الكاملة</button>
+      <button style="background:var(--blue); color:#fff;" onclick="navigate('screen-day-att', 'قائمة التحضير اليومي')">القائمة الكاملة</button>
       <button style="background:var(--green); color:#fff;" onclick="nextStudentStep()">التالي ❯</button>
     </div>
   </div>
@@ -392,7 +326,6 @@
       <div class="stat-num c-red" id="cnt-G">0</div>
     </div>
   </div>
-  <div style="font-size:12px; color:#555; margin-bottom:6px;">💡 اضغط مطولاً على اسم الطالب لتعديل حالته سريعاً (حاضر / غائب / مريض/م) أو اضغط عليه لفتح ملفه.</div>
   <div class="table-wrap">
     <table>
       <thead><tr><th width="14%">م</th><th>إسم الطالب</th><th width="20%">الحالة</th></tr></thead>
@@ -418,12 +351,12 @@
   </div>
 </div>
 
-<!-- 12. إحصائية الحضور والغياب -->
+<!-- 12. إحصائية الغياب -->
 <div id="screen-att-stats" class="screen">
   <div class="banner" id="total-lectures-banner"></div>
   <div class="action-bar">
-    <button class="btn-excel btn-pill" onclick="exportTableCSV('att')">📊 Excel حضور</button>
-    <button class="btn-pdf btn-pill" onclick="exportPDFDocument('إحصائية الحضور والغياب')">📄 PDF حضور</button>
+    <button class="btn-excel btn-pill" onclick="exportTableCSV('att')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>تصدير Excel</button>
+    <button class="btn-pdf btn-pill" onclick="window.print()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8"/><path d="M8 12h8"/><path d="M8 17h5"/></svg>تصدير / طباعة PDF</button>
   </div>
   <div class="table-wrap">
     <table>
@@ -448,8 +381,8 @@
 <div id="screen-grade-stats" class="screen">
   <div class="banner" id="grade-max-banner"></div>
   <div class="action-bar">
-    <button class="btn-excel btn-pill" onclick="exportTableCSV('grades')">📊 Excel درجات</button>
-    <button class="btn-pdf btn-pill" onclick="exportPDFDocument('تقييم درجات الشهر')">📄 PDF درجات</button>
+    <button class="btn-excel btn-pill" onclick="exportTableCSV('grades')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>تصدير Excel</button>
+    <button class="btn-pdf btn-pill" onclick="window.print()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8"/><path d="M8 12h8"/><path d="M8 17h5"/></svg>تصدير / طباعة PDF</button>
   </div>
   <div class="table-wrap">
     <table>
@@ -459,12 +392,12 @@
   </div>
 </div>
 
-<!-- 15. كشف الصف -->
+<!-- 15. كشف الصف من الأشهر المسجلة -->
 <div id="screen-class-months-sheet" class="screen">
   <div class="banner" id="class-months-banner"></div>
   <div class="action-bar">
-    <button class="btn-excel btn-pill" onclick="exportClassMonthsExcel()">📊 Excel كشف الصف</button>
-    <button class="btn-pdf btn-pill" onclick="exportPDFDocument('كشف الصف')">📄 PDF كشف الصف</button>
+    <button class="btn-excel btn-pill" onclick="exportClassMonthsExcel()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>تصدير كشف الصف Excel</button>
+    <button class="btn-pdf btn-pill" onclick="window.print()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8"/><path d="M8 12h8"/><path d="M8 17h5"/></svg>تصدير / طباعة PDF</button>
   </div>
   <div class="table-wrap">
     <table id="tbl-class-months">
@@ -474,12 +407,12 @@
   </div>
 </div>
 
-<!-- 16. محصلة المادة (الفصل الأول) -->
+<!-- 16. محصلة المادة من الأشهر -->
 <div id="screen-subject-summary" class="screen">
   <div class="banner" id="subject-summary-banner"></div>
   <div class="action-bar">
-    <button class="btn-excel btn-pill" onclick="exportSubjectSummaryExcel()">📊 Excel محصلة المادة</button>
-    <button class="btn-pdf btn-pill" onclick="exportPDFDocument('محصلة المادة')">📄 PDF محصلة المادة</button>
+    <button class="btn-excel btn-pill" onclick="exportSubjectSummaryExcel()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>تصدير محصلة المادة Excel</button>
+    <button class="btn-pdf btn-pill" onclick="window.print()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8"/><path d="M8 12h8"/><path d="M8 17h5"/></svg>تصدير / طباعة PDF</button>
   </div>
   <div class="table-wrap">
     <table>
@@ -489,12 +422,12 @@
   </div>
 </div>
 
-<!-- 17. كشف الفصل التفصيلي / الكشف العام -->
+<!-- 17. الكشف التفصيلي للمواد + الكشف العام -->
 <div id="screen-consolidated-sheet" class="screen">
   <div class="banner" id="consolidated-banner"></div>
   <div class="action-bar">
-    <button class="btn-excel btn-pill" onclick="exportConsolidatedExcel()">📊 Excel الكشف</button>
-    <button class="btn-pdf btn-pill" onclick="exportPDFDocument('الكشف التفصيلي / العام')">📄 PDF الكشف</button>
+    <button class="btn-excel btn-pill" onclick="exportConsolidatedExcel()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>تصدير الكشف Excel</button>
+    <button class="btn-pdf btn-pill" onclick="window.print()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8"/><path d="M8 12h8"/><path d="M8 17h5"/></svg>تصدير / طباعة PDF</button>
   </div>
   <div class="table-wrap">
     <table>
@@ -506,74 +439,48 @@
 
 <!-- النوافذ المنبثقة -->
 <div id="modal-year" class="modal"><div class="modal-content">
-  <h3>إضافة عام دراسي</h3>
+  <h3 id="modal-year-title">إضافة عام دراسي</h3>
   <div class="form-group"><label>العام الدراسي</label><input type="text" id="inp-year" value="2026 / 2027"></div>
-  <div class="btn-row"><button class="btn btn-primary" onclick="addYear()">حفظ</button><button class="btn btn-secondary" onclick="closeModals()">إلغاء</button></div>
+  <div class="btn-row"><button class="btn btn-primary" onclick="saveYear()">حفظ</button><button class="btn btn-secondary" onclick="closeModals()">إلغاء</button></div>
 </div></div>
 
 <div id="modal-class" class="modal"><div class="modal-content">
-  <h3>إضافة صف دراسي</h3>
+  <h3 id="modal-class-title">إضافة صف دراسي</h3>
   <div class="form-group"><label>اسم المدرسة</label><input type="text" id="inp-school" placeholder="اكتب اسم المدرسة"></div>
   <div class="form-group"><label>اسم الصف</label><input type="text" id="inp-class" placeholder="مثال: الصف الرابع"></div>
-  <div class="btn-row"><button class="btn btn-primary" onclick="addClass()">حفظ</button><button class="btn btn-secondary" onclick="closeModals()">إلغاء</button></div>
+  <div class="btn-row"><button class="btn btn-primary" onclick="saveClass()">حفظ</button><button class="btn btn-secondary" onclick="closeModals()">إلغاء</button></div>
 </div></div>
 
 <div id="modal-student" class="modal"><div class="modal-content">
-  <h3>إضافة طالب / طالبة</h3>
+  <h3 id="modal-student-title">إضافة طالب / طالبة</h3>
   <div class="form-group"><label>الاسم الرباعي</label><input type="text" id="inp-st-name" placeholder="الاسم الكامل"></div>
   <div class="form-group"><label>النوع (الأولاد أولاً ثم الإناث هجائياً)</label>
     <select id="inp-st-gender"><option value="M">ذكر (أولاد)</option><option value="F">أنثى (إناث)</option></select>
   </div>
-  <div class="btn-row"><button class="btn btn-primary" onclick="addStudent()">إضافة</button><button class="btn btn-secondary" onclick="closeModals()">إلغاء</button></div>
+  <div class="btn-row"><button class="btn btn-primary" onclick="saveStudent()">حفظ</button><button class="btn btn-secondary" onclick="closeModals()">إلغاء</button></div>
 </div></div>
 
-<div id="modal-bulk-excel" class="modal"><div class="modal-content">
-  <h3>📋 نسخ الكل من اكسل</h3>
-  <div class="form-group">
-    <label>الصق أسماء الطلاب (كل طالب في سطر أو من عمود Excel)</label>
-    <textarea id="inp-bulk-students" rows="7" placeholder="أحمد عوض&#10;خالد محمد&#10;سالم علي"></textarea>
+<div id="modal-bulk-students" class="modal"><div class="modal-content">
+  <h3>لصق قائمة طلاب دفعة واحدة</h3>
+  <div class="form-group"><label>اكتب أو الصق كل اسم في سطر مستقل</label>
+    <textarea id="inp-bulk-names" rows="7" placeholder="أحمد محمد علي شامي&#10;خالد عبدالله حسن شامي"></textarea>
   </div>
-  <div class="form-group"><label>النوع</label>
+  <div class="form-group"><label>نوع الطلاب الملصقين</label>
     <select id="inp-bulk-gender"><option value="M">ذكر (أولاد)</option><option value="F">أنثى (إناث)</option></select>
   </div>
-  <div class="btn-row"><button class="btn btn-primary" onclick="applyBulkStudents()">اعتماد الإضافة</button><button class="btn btn-secondary" onclick="closeModals()">إلغاء</button></div>
-</div></div>
-
-<div id="modal-quick-status" class="modal"><div class="modal-content">
-  <h3>تعديل حالة الطالب</h3>
-  <div id="quick-status-student-title" style="font-weight:bold; margin-bottom:10px; color:var(--primary);"></div>
-  <div class="btn-row">
-    <button class="btn btn-green" onclick="applyQuickStudentStatus('H')">حاضر (ح)</button>
-    <button class="btn btn-pdf" onclick="applyQuickStudentStatus('G')">غائب (غ)</button>
-    <button class="btn btn-blue" onclick="applyQuickStudentStatus('M')">مريض/م (م)</button>
-  </div>
-  <div class="btn-row"><button class="btn btn-secondary" onclick="closeModals()">إغلاق</button></div>
-</div></div>
-
-<div id="modal-backup-export" class="modal"><div class="modal-content">
-  <h3>💾 التصدير الكلي للبرنامج</h3>
-  <p style="font-size:12px; color:#444; margin:0 0 8px;">تم إرسال طلب حفظ الملف إلى مجلد التنزيلات (Downloads) في جهازك. يمكنك أيضاً نسخ النص أو مشاركته مباشرة:</p>
-  <div class="form-group">
-    <textarea id="txt-backup-json" rows="6" readonly style="font-size:11px;"></textarea>
-  </div>
-  <div class="btn-row">
-    <button class="btn btn-green" onclick="retryDownloadBackup()">⬇ حفظ الملف</button>
-    <button class="btn btn-primary" onclick="copyBackupText()">📋 نسخ</button>
-    <button class="btn btn-blue" onclick="shareBackupFile()">📤 مشاركة</button>
-  </div>
-  <div class="btn-row"><button class="btn btn-secondary" onclick="closeModals()">إغلاق</button></div>
+  <div class="btn-row"><button class="btn btn-primary" onclick="saveBulkStudents()">إضافة الكل</button><button class="btn btn-secondary" onclick="closeModals()">إلغاء</button></div>
 </div></div>
 
 <div id="modal-subject" class="modal"><div class="modal-content">
-  <h3>إضافة مادة دراسية</h3>
+  <h3 id="modal-subject-title">إضافة مادة دراسية</h3>
   <div class="form-group"><label>اسم المادة</label><input type="text" id="inp-subject" placeholder="مثال: قرآن، لغتي، رياضيات، علوم"></div>
-  <div class="btn-row"><button class="btn btn-primary" onclick="addSubject()">حفظ</button><button class="btn btn-secondary" onclick="closeModals()">إلغاء</button></div>
+  <div class="btn-row"><button class="btn btn-primary" onclick="saveSubject()">حفظ</button><button class="btn btn-secondary" onclick="closeModals()">إلغاء</button></div>
 </div></div>
 
 <div id="modal-month" class="modal"><div class="modal-content">
-  <h3>إضافة شهر</h3>
+  <h3 id="modal-month-title">إضافة شهر</h3>
   <div class="form-group"><label>اسم أو رقم الشهر</label><input type="text" id="inp-month" placeholder="مثال: شهر 7"></div>
-  <div class="btn-row"><button class="btn btn-primary" onclick="addMonth()">حفظ</button><button class="btn btn-secondary" onclick="closeModals()">إلغاء</button></div>
+  <div class="btn-row"><button class="btn btn-primary" onclick="saveMonth()">حفظ</button><button class="btn btn-secondary" onclick="closeModals()">إلغاء</button></div>
 </div></div>
 
 <div id="modal-day" class="modal"><div class="modal-content">
@@ -585,7 +492,7 @@
 </div></div>
 
 <div id="modal-grade-item" class="modal"><div class="modal-content">
-  <h3>إضافة تقييم للشهر</h3>
+  <h3 id="modal-grade-title">إضافة تقييم للشهر</h3>
   <div class="form-group"><label>اختر بند التقييم</label>
     <select id="sel-grade-preset" onchange="applyGradePreset()">
       <option value="واجب|20">واجب (20)</option>
@@ -597,55 +504,57 @@
   </div>
   <div class="form-group"><label>عنوان الدرجة</label><input type="text" id="inp-grade-title" value="واجب"></div>
   <div class="form-group"><label>الدرجة القصوى</label><input type="number" id="inp-grade-max" value="20"></div>
-  <div class="btn-row"><button class="btn btn-primary" onclick="addGradeItem()">حفظ ورصد الدرجات</button><button class="btn btn-secondary" onclick="closeModals()">إلغاء</button></div>
+  <div class="btn-row"><button class="btn btn-primary" onclick="saveGradeItem()">حفظ ورصد الدرجات</button><button class="btn btn-secondary" onclick="closeModals()">إلغاء</button></div>
 </div></div>
 
 <script>
-var memDB = {
-  years: [],
-  security: { enabled: false, password: '' },
-  termExams: {},
-  lastSession: null
-};
+var memDB = { years: [] };
+var _safeMemFallback = null;
+var _editState = { yearId: null, classId: null, studentId: null, subjectId: null, monthId: null, gradeItemId: null };
 
-try {
-  var saved = localStorage.getItem('alshami_class_db_v5');
-  if (saved) {
-    var parsed = JSON.parse(saved);
-    memDB = {
-      years: parsed.years || [],
-      security: parsed.security || { enabled: false, password: '' },
-      termExams: parsed.termExams || {},
-      lastSession: parsed.lastSession || null
-    };
+function loadDB() {
+  try {
+    var saved = localStorage.getItem('alshami_class_db_v5');
+    if (saved) {
+      var parsed = JSON.parse(saved);
+      if (parsed && Array.isArray(parsed.years)) {
+        memDB = parsed;
+        _safeMemFallback = JSON.parse(saved);
+        return;
+      }
+    }
+  } catch(e) {}
+  if (_safeMemFallback && Array.isArray(_safeMemFallback.years)) {
+    memDB = _safeMemFallback;
+  } else {
+    memDB = { years: [] };
   }
-} catch(e) {
-  memDB = { years: [], security: { enabled: false, password: '' }, termExams: {}, lastSession: null };
 }
+loadDB();
 
 function showToast(msg) {
   var t = document.getElementById('toast');
   t.innerText = msg;
   t.style.display = 'block';
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(function() { t.style.display = 'none'; }, 3000);
+  window._toastTimer = setTimeout(function() { t.style.display = 'none'; }, 2300);
 }
 
 function saveDB() {
   try {
-    memDB.lastSession = {
-      navStack: navStack,
-      cur: cur
-    };
-    localStorage.setItem('alshami_class_db_v5', JSON.stringify(memDB));
-  } catch(e) {}
+    var str = JSON.stringify(memDB);
+    _safeMemFallback = JSON.parse(str);
+    localStorage.setItem('alshami_class_db_v5', str);
+  } catch(e) {
+    showToast('تنبيه: تم الحفظ في الذاكرة الحالية');
+  }
 }
 
 var navStack = [{ id: 'screen-home', title: 'إدارة الصف' }];
 var cur = {
   yearId: null, term: null, classId: null, subjectId: null,
   monthId: null, dayId: null, stepIdx: 0, gradeItemId: null,
-  filter: 'ALL', consolidatedMode: 'TERM', quickStudentId: null
+  filter: 'ALL', consolidatedMode: 'TERM'
 };
 
 var today = new Date();
@@ -656,90 +565,27 @@ try {
   document.getElementById('hijri-display').innerText = '1448 هـ';
 }
 
-/* ---------------- كلمة المرور والقائمة الجانبية ---------------- */
-function openSideDrawer() {
-  document.getElementById('chk-pass-enabled').checked = !!(memDB.security && memDB.security.enabled);
-  document.getElementById('inp-pass-value').value = (memDB.security && memDB.security.password) || '';
-  document.getElementById('side-drawer').classList.add('active');
-  document.getElementById('side-backdrop').classList.add('active');
-}
-
-function closeSideDrawer() {
-  document.getElementById('side-drawer').classList.remove('active');
-  document.getElementById('side-backdrop').classList.remove('active');
-}
-
-function saveDrawerPassword() {
-  var enabled = document.getElementById('chk-pass-enabled').checked;
-  var pass = document.getElementById('inp-pass-value').value.trim();
-  if (enabled && !pass) {
-    showToast('اكتب كلمة المرور أولاً');
-    return;
-  }
-  memDB.security = { enabled: enabled, password: pass };
-  saveDB();
-  showToast('تم حفظ إعدادات كلمة المرور');
-}
-
-function lockAppNow() {
-  closeSideDrawer();
-  if (!memDB.security || !memDB.security.password) {
-    showToast('يرجى كتابة كلمة مرور وحفظها أولاً');
-    openSideDrawer();
-    return;
-  }
-  memDB.security.enabled = true;
-  saveDB();
-  document.getElementById('lock-pass-input').value = '';
-  document.getElementById('lock-msg').innerText = '';
-  document.getElementById('lock-screen').classList.add('active');
-}
-
-function verifyLockPassword() {
-  var entered = document.getElementById('lock-pass-input').value;
-  if (memDB.security && entered === memDB.security.password) {
-    document.getElementById('lock-screen').classList.remove('active');
-    document.getElementById('lock-pass-input').value = '';
-  } else {
-    document.getElementById('lock-msg').innerText = 'كلمة المرور غير صحيحة';
-  }
-}
-
-function drawerJump(screenId, title) {
-  closeSideDrawer();
-  navigate(screenId, title);
-}
-
-function drawerQuickTerm(termName) {
-  closeSideDrawer();
-  if (!memDB.years.length) { showToast('أضف عاماً دراسياً أولاً'); return; }
-  if (!cur.yearId) cur.yearId = memDB.years[0].id;
-  openTerm(termName);
-}
-
-/* ---------------- التنقل وحفظ الجلسة ---------------- */
-function showOnlyScreen(screenId, title) {
+function navigate(screenId, title) {
   var screens = document.querySelectorAll('.screen');
   for (var i = 0; i < screens.length; i++) screens[i].classList.remove('active');
   var target = document.getElementById(screenId);
   if (target) target.classList.add('active');
   document.getElementById('header-title').innerText = title;
+  navStack.push({ id: screenId, title: title });
   document.getElementById('back-btn').style.display = navStack.length > 1 ? 'inline-block' : 'none';
   renderCurrentScreen(screenId);
-}
-
-function navigate(screenId, title) {
-  navStack.push({ id: screenId, title: title });
-  saveDB();
-  showOnlyScreen(screenId, title);
 }
 
 function goBack() {
   if (navStack.length <= 1) return;
   navStack.pop();
   var prev = navStack[navStack.length - 1];
-  saveDB();
-  showOnlyScreen(prev.id, prev.title);
+  var screens = document.querySelectorAll('.screen');
+  for (var i = 0; i < screens.length; i++) screens[i].classList.remove('active');
+  document.getElementById(prev.id).classList.add('active');
+  document.getElementById('header-title').innerText = prev.title;
+  document.getElementById('back-btn').style.display = navStack.length > 1 ? 'inline-block' : 'none';
+  renderCurrentScreen(prev.id);
 }
 
 function openModal(id) { document.getElementById(id).classList.add('active'); }
@@ -748,39 +594,52 @@ function closeModals() {
   for (var i = 0; i < modals.length; i++) modals[i].classList.remove('active');
 }
 
-function getYear() { return memDB.years.find(function(y) { return y.id === cur.yearId; }) || memDB.years[0]; }
-function getClass() {
-  var yr = getYear();
-  if (!yr) return null;
-  return yr.classes.find(function(c) { return c.id === cur.classId; }) || yr.classes[0];
-}
-function getSubject() {
-  var cls = getClass();
-  if (!cls) return null;
-  return cls.subjects.find(function(s) { return s.id === cur.subjectId && s.term === cur.term; });
-}
-function getMonth() {
-  var sub = getSubject();
-  if (!sub) return null;
-  return sub.months.find(function(m) { return m.id === cur.monthId; });
-}
+function getYear() { return memDB.years.find(function(y) { return y.id === cur.yearId; }); }
+function getClass() { return getYear().classes.find(function(c) { return c.id === cur.classId; }); }
+function getSubject() { return getClass().subjects.find(function(s) { return s.id === cur.subjectId && s.term === cur.term; }); }
+function getMonth() { return getSubject().months.find(function(m) { return m.id === cur.monthId; }); }
 
-function sortClassStudents(cls) {
-  cls.students.forEach(function(s) { if (s.selected === undefined) s.selected = false; });
-  cls.students.sort(function(a, b) {
+function sortStudentsList(students) {
+  students.sort(function(a, b) {
     if (a.gender !== b.gender) return a.gender === 'M' ? -1 : 1;
     return a.name.localeCompare(b.name, 'ar');
   });
 }
 
-function addYear() {
+/* الأعوام */
+function openAddYearModal() {
+  _editState.yearId = null;
+  document.getElementById('modal-year-title').innerText = 'إضافة عام دراسي';
+  document.getElementById('inp-year').value = '2026 / 2027';
+  openModal('modal-year');
+}
+function openEditYearModal(ev, yId) {
+  ev.stopPropagation();
+  var y = memDB.years.find(function(item) { return item.id === yId; });
+  if (!y) return;
+  _editState.yearId = yId;
+  document.getElementById('modal-year-title').innerText = 'تعديل العام الدراسي';
+  document.getElementById('inp-year').value = y.name;
+  openModal('modal-year');
+}
+function deleteYear(ev, yId) {
+  ev.stopPropagation();
+  if (!confirm('هل تريد حذف هذا العام الدراسي وكل بياناته؟')) return;
+  memDB.years = memDB.years.filter(function(item) { return item.id !== yId; });
+  saveDB(); renderYears(); showToast('تم حذف العام الدراسي');
+}
+function saveYear() {
   var name = document.getElementById('inp-year').value.trim();
   if (!name) return;
-  var yObj = { id: Date.now(), name: name, classes: [] };
-  memDB.years.unshift(yObj);
-  cur.yearId = yObj.id;
+  if (_editState.yearId) {
+    var y = memDB.years.find(function(item) { return item.id === _editState.yearId; });
+    if (y) y.name = name;
+    showToast('تم تعديل العام الدراسي');
+  } else {
+    memDB.years.unshift({ id: Date.now(), name: name, classes: [] });
+    showToast('تم إضافة العام الدراسي');
+  }
   saveDB(); closeModals(); renderYears();
-  showToast('تم إضافة العام الدراسي');
 }
 
 function renderYears() {
@@ -789,20 +648,56 @@ function renderYears() {
   memDB.years.forEach(function(y) {
     var row = document.createElement('div');
     row.className = 'list-item';
-    row.innerHTML = '<span>' + y.name + '</span><span>❮</span>';
-    row.onclick = function() { cur.yearId = y.id; navigate('screen-year-menu', y.name); };
+    row.innerHTML =
+      '<div class="list-main"><span class="list-title">' + y.name + '</span><span>❮</span></div>' +
+      '<div class="list-actions">' +
+        '<button class="mini-btn mini-edit" onclick="openEditYearModal(event, ' + y.id + ')">تعديل</button>' +
+        '<button class="mini-btn mini-del" onclick="deleteYear(event, ' + y.id + ')">حذف</button>' +
+      '</div>';
+    row.querySelector('.list-main').onclick = function() { cur.yearId = y.id; navigate('screen-year-menu', y.name); };
     el.appendChild(row);
   });
 }
 
-function addClass() {
+/* الصفوف */
+function openAddClassModal() {
+  _editState.classId = null;
+  document.getElementById('modal-class-title').innerText = 'إضافة صف دراسي';
+  document.getElementById('inp-class').value = '';
+  openModal('modal-class');
+}
+function openEditClassModal(ev, cId) {
+  ev.stopPropagation();
+  var c = getYear().classes.find(function(item) { return item.id === cId; });
+  if (!c) return;
+  _editState.classId = cId;
+  document.getElementById('modal-class-title').innerText = 'تعديل الصف الدراسي';
+  document.getElementById('inp-school').value = c.school || '';
+  document.getElementById('inp-class').value = c.name;
+  openModal('modal-class');
+}
+function deleteClass(ev, cId) {
+  ev.stopPropagation();
+  if (!confirm('هل تريد حذف هذا الصف وطلابه ومواده؟')) return;
+  var yr = getYear();
+  yr.classes = yr.classes.filter(function(item) { return item.id !== cId; });
+  saveDB(); renderClassesForStudents(); showToast('تم حذف الصف');
+}
+function saveClass() {
   var school = document.getElementById('inp-school').value.trim();
   var name = document.getElementById('inp-class').value.trim();
   if (!name) return;
-  getYear().classes.push({ id: Date.now(), school: school, name: name, students: [], subjects: [] });
+  var yr = getYear();
+  if (_editState.classId) {
+    var c = yr.classes.find(function(item) { return item.id === _editState.classId; });
+    if (c) { c.school = school; c.name = name; }
+    showToast('تم تعديل الصف');
+  } else {
+    yr.classes.push({ id: Date.now(), school: school, name: name, students: [], subjects: [] });
+    showToast('تم إضافة الصف');
+  }
   document.getElementById('inp-class').value = '';
   saveDB(); closeModals(); renderClassesForStudents();
-  showToast('تم إضافة الصف');
 }
 
 function renderClassesForStudents() {
@@ -812,127 +707,94 @@ function renderClassesForStudents() {
   classes.forEach(function(c) {
     var row = document.createElement('div');
     row.className = 'list-item';
-    row.innerHTML = '<span>' + c.name + ' (' + (c.school || 'بدون مدرسة') + ')</span><span>' + c.students.length + ' طالب</span>';
-    row.onclick = function() { cur.classId = c.id; navigate('screen-students-roster', c.name); };
+    row.innerHTML =
+      '<div class="list-main"><span class="list-title">' + c.name + ' (' + (c.school || 'بدون مدرسة') + ')</span><span>' + c.students.length + ' طالب</span></div>' +
+      '<div class="list-actions">' +
+        '<button class="mini-btn mini-edit" onclick="openEditClassModal(event, ' + c.id + ')">تعديل</button>' +
+        '<button class="mini-btn mini-del" onclick="deleteClass(event, ' + c.id + ')">حذف</button>' +
+      '</div>';
+    row.querySelector('.list-main').onclick = function() { cur.classId = c.id; navigate('screen-students-roster', c.name); };
     el.appendChild(row);
   });
 }
 
-function addStudent() {
+/* الطلاب */
+function openAddStudentModal() {
+  _editState.studentId = null;
+  document.getElementById('modal-student-title').innerText = 'إضافة طالب / طالبة';
+  document.getElementById('inp-st-name').value = '';
+  openModal('modal-student');
+}
+function openEditStudentModal(stId) {
+  var st = getClass().students.find(function(s) { return s.id === stId; });
+  if (!st) return;
+  _editState.studentId = stId;
+  document.getElementById('modal-student-title').innerText = 'تعديل بيانات الطالب';
+  document.getElementById('inp-st-name').value = st.name;
+  document.getElementById('inp-st-gender').value = st.gender;
+  openModal('modal-student');
+}
+function deleteStudent(stId) {
+  if (!confirm('هل تريد حذف هذا الطالب من الكشف؟')) return;
+  var cls = getClass();
+  cls.students = cls.students.filter(function(s) { return s.id !== stId; });
+  saveDB(); renderRoster(); showToast('تم حذف الطالب');
+}
+function saveStudent() {
   var name = document.getElementById('inp-st-name').value.trim();
   var gender = document.getElementById('inp-st-gender').value;
   if (!name) return;
   var cls = getClass();
-  cls.students.push({ id: Date.now() + Math.floor(Math.random()*1000), name: name, gender: gender, selected: false });
-  sortClassStudents(cls);
+  if (_editState.studentId) {
+    var st = cls.students.find(function(s) { return s.id === _editState.studentId; });
+    if (st) { st.name = name; st.gender = gender; }
+    showToast('تم تعديل بيانات الطالب');
+  } else {
+    cls.students.push({ id: Date.now() + Math.floor(Math.random()*100), name: name, gender: gender });
+    showToast('تمت الإضافة والترتيب تلقائياً');
+  }
+  sortStudentsList(cls.students);
   document.getElementById('inp-st-name').value = '';
   saveDB(); closeModals(); renderRoster();
-  showToast('تمت الإضافة والترتيب تلقائياً');
 }
 
-function openBulkExcelModal() {
-  document.getElementById('inp-bulk-students').value = '';
-  openModal('modal-bulk-excel');
+function openBulkStudentsModal() {
+  document.getElementById('inp-bulk-names').value = '';
+  openModal('modal-bulk-students');
 }
-
-function applyBulkStudents() {
-  var raw = document.getElementById('inp-bulk-students').value;
+function saveBulkStudents() {
+  var raw = document.getElementById('inp-bulk-names').value || '';
   var gender = document.getElementById('inp-bulk-gender').value;
-  var lines = raw.split(/\r?\n/).map(function(l) { return l.split('\t')[0].trim(); }).filter(Boolean);
-  if (!lines.length) { showToast('لم يتم إدخال أسماء'); return; }
+  var lines = raw.split(/?
+/).map(function(l) { return l.trim(); }).filter(function(l) { return l.length > 0; });
+  if (!lines.length) { showToast('أدخل اسماً واحداً على الأقل'); return; }
   var cls = getClass();
   lines.forEach(function(nm, i) {
-    cls.students.push({ id: Date.now() + i + Math.floor(Math.random()*1000), name: nm, gender: gender, selected: false });
+    cls.students.push({ id: Date.now() + i + Math.floor(Math.random()*1000), name: nm, gender: gender });
   });
-  sortClassStudents(cls);
+  sortStudentsList(cls.students);
   saveDB(); closeModals(); renderRoster();
-  showToast('تمت إضافة ' + lines.length + ' طالب بنجاح');
-}
-
-function toggleStudentCheck(stId, checked) {
-  var cls = getClass();
-  var st = cls.students.find(function(s) { return s.id === stId; });
-  if (st) { st.selected = checked; saveDB(); }
-}
-
-function copySelectedStudents() {
-  var cls = getClass();
-  var selected = cls.students.filter(function(s) { return s.selected; }).map(function(s) { return s.name; });
-  if (!selected.length) { showToast('حدد طالباً واحداً على الأقل'); return; }
-  var txt = selected.join('\n');
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(txt).then(function() { showToast('تم نسخ ' + selected.length + ' طالب'); });
-  } else {
-    showToast('تم تحديد ' + selected.length + ' طالب');
-  }
-}
-
-function deleteSelectedStudents() {
-  var cls = getClass();
-  var before = cls.students.length;
-  cls.students = cls.students.filter(function(s) { return !s.selected; });
-  var diff = before - cls.students.length;
-  if (!diff) { showToast('لم تحدد أي طالب للحذف'); return; }
-  saveDB(); renderRoster();
-  showToast('تم حذف ' + diff + ' طالب');
-}
-
-function exportStudentsRoster() {
-  var cls = getClass();
-  var payload = { className: cls.name, school: cls.school || '', students: cls.students };
-  downloadFile(JSON.stringify(payload, null, 2), 'طلاب_' + cls.name + '.json', 'application/json;charset=utf-8;');
-  showToast('تم تصدير الطلاب إلى مجلد التنزيلات (Downloads)');
-}
-
-function importStudentsRoster(evt) {
-  var file = evt.target.files[0];
-  if (!file) return;
-  var reader = new FileReader();
-  reader.onload = function() {
-    try {
-      var parsed = JSON.parse(reader.result);
-      var arr = Array.isArray(parsed) ? parsed : (parsed.students || []);
-      if (!arr.length) { showToast('الملف فارغ'); return; }
-      var cls = getClass();
-      arr.forEach(function(item, idx) {
-        var nm = typeof item === 'string' ? item : item.name;
-        if (nm && nm.trim()) {
-          cls.students.push({
-            id: Date.now() + idx + Math.floor(Math.random()*1000),
-            name: nm.trim(),
-            gender: item.gender || 'M',
-            selected: false
-          });
-        }
-      });
-      sortClassStudents(cls);
-      saveDB(); renderRoster();
-      showToast('تم استيراد ' + arr.length + ' طالب');
-    } catch(e) {
-      showToast('تعذر قراءة الملف');
-    }
-  };
-  reader.readAsText(file);
-  evt.target.value = '';
+  showToast('تمت إضافة ' + lines.length + ' طالب/طالبة');
 }
 
 function renderRoster() {
   var cls = getClass();
-  if (!cls) return;
-  sortClassStudents(cls);
-  document.getElementById('school-info-banner').innerText = 'المدرسة: ' + (cls.school || '-') + ' | ' + cls.name;
+  document.getElementById('school-info-banner').innerText = 'المدرسة: ' + (cls.school || '-') + ' | ' + cls.name + ' (' + cls.students.length + ')';
   var tbody = document.getElementById('roster-tbody');
   tbody.innerHTML = '';
   cls.students.forEach(function(st, idx) {
     tbody.innerHTML += '<tr>' +
-      '<td><input type="checkbox" ' + (st.selected ? 'checked' : '') + ' onchange="toggleStudentCheck(' + st.id + ', this.checked)"></td>' +
       '<td><b>' + (idx + 1) + '</b></td>' +
       '<td class="name-col">' + st.name + '</td>' +
       '<td>' + (st.gender === 'M' ? 'ذكر' : 'أنثى') + '</td>' +
-      '</tr>';
+      '<td>' +
+        '<button class="mini-btn mini-edit" onclick="openEditStudentModal(' + st.id + ')">تعديل</button> ' +
+        '<button class="mini-btn mini-del" onclick="deleteStudent(' + st.id + ')">حذف</button>' +
+      '</td></tr>';
   });
 }
 
+/* الفصول والمواد والأشهر */
 function openTerm(termName) {
   cur.term = termName;
   navigate('screen-term-classes', termName);
@@ -949,27 +811,50 @@ function openAnnualConsolidatedSelect() {
 function renderTermClasses() {
   var el = document.getElementById('term-classes-list');
   var classes = getYear().classes;
-  var bar = document.getElementById('term-classes-right-bar');
-  bar.innerHTML = '';
-  if (classes.length) {
-    if (!cur.classId) cur.classId = classes[0].id;
-    bar.innerHTML = '<button class="quick-right-btn filled" onclick="openClassMonthsSheet()">📑 كشف الصف</button>' +
-                    '<button class="quick-right-btn" onclick="openTermAllSubjectsSheet()">📚 كشف الفصل التفصيلي</button>';
-  }
   el.innerHTML = classes.length ? '' : '<div style="padding:20px;text-align:center;">يرجى إضافة الصفوف من قسم "أسماء الطلاب" أولاً</div>';
   classes.forEach(function(c) {
     var row = document.createElement('div');
     row.className = 'list-item';
-    row.innerHTML = '<span>' + c.name + '</span><span>❮</span>';
-    row.onclick = function() { cur.classId = c.id; navigate('screen-subjects', c.name + ' - ' + cur.term); };
+    row.innerHTML = '<div class="list-main"><span>' + c.name + '</span><span>❮</span></div>';
+    row.querySelector('.list-main').onclick = function() { cur.classId = c.id; navigate('screen-subjects', c.name + ' - ' + cur.term); };
     el.appendChild(row);
   });
 }
 
-function addSubject() {
+function openAddSubjectModal() {
+  _editState.subjectId = null;
+  document.getElementById('modal-subject-title').innerText = 'إضافة مادة دراسية';
+  document.getElementById('inp-subject').value = '';
+  openModal('modal-subject');
+}
+function openEditSubjectModal(ev, sId) {
+  ev.stopPropagation();
+  var s = getClass().subjects.find(function(item) { return item.id === sId; });
+  if (!s) return;
+  _editState.subjectId = sId;
+  document.getElementById('modal-subject-title').innerText = 'تعديل المادة';
+  document.getElementById('inp-subject').value = s.name;
+  openModal('modal-subject');
+}
+function deleteSubject(ev, sId) {
+  ev.stopPropagation();
+  if (!confirm('هل تريد حذف هذه المادة؟')) return;
+  var cls = getClass();
+  cls.subjects = cls.subjects.filter(function(item) { return item.id !== sId; });
+  saveDB(); renderSubjects(); showToast('تم حذف المادة');
+}
+function saveSubject() {
   var name = document.getElementById('inp-subject').value.trim();
   if (!name) return;
-  getClass().subjects.push({ id: Date.now(), term: cur.term, name: name, months: [] });
+  var cls = getClass();
+  if (_editState.subjectId) {
+    var s = cls.subjects.find(function(item) { return item.id === _editState.subjectId; });
+    if (s) s.name = name;
+    showToast('تم تعديل المادة');
+  } else {
+    cls.subjects.push({ id: Date.now(), term: cur.term, name: name, months: [] });
+    showToast('تم إضافة المادة');
+  }
   document.getElementById('inp-subject').value = '';
   saveDB(); closeModals(); renderSubjects();
 }
@@ -981,16 +866,51 @@ function renderSubjects() {
   subs.forEach(function(s) {
     var row = document.createElement('div');
     row.className = 'list-item';
-    row.innerHTML = '<span>' + s.name + '</span><span>❮</span>';
-    row.onclick = function() { cur.subjectId = s.id; navigate('screen-months', s.name + ' (' + cur.term + ')'); };
+    row.innerHTML =
+      '<div class="list-main"><span class="list-title">' + s.name + '</span><span>❮</span></div>' +
+      '<div class="list-actions">' +
+        '<button class="mini-btn mini-edit" onclick="openEditSubjectModal(event, ' + s.id + ')">تعديل</button>' +
+        '<button class="mini-btn mini-del" onclick="deleteSubject(event, ' + s.id + ')">حذف</button>' +
+      '</div>';
+    row.querySelector('.list-main').onclick = function() { cur.subjectId = s.id; navigate('screen-months', s.name + ' (' + cur.term + ')'); };
     el.appendChild(row);
   });
 }
 
-function addMonth() {
+function openAddMonthModal() {
+  _editState.monthId = null;
+  document.getElementById('modal-month-title').innerText = 'إضافة شهر';
+  document.getElementById('inp-month').value = '';
+  openModal('modal-month');
+}
+function openEditMonthModal(ev, mId) {
+  ev.stopPropagation();
+  var m = getSubject().months.find(function(item) { return item.id === mId; });
+  if (!m) return;
+  _editState.monthId = mId;
+  document.getElementById('modal-month-title').innerText = 'تعديل اسم الشهر';
+  document.getElementById('inp-month').value = m.name;
+  openModal('modal-month');
+}
+function deleteMonth(ev, mId) {
+  ev.stopPropagation();
+  if (!confirm('هل تريد حذف هذا الشهر وبياناته؟')) return;
+  var sub = getSubject();
+  sub.months = sub.months.filter(function(item) { return item.id !== mId; });
+  saveDB(); renderMonths(); showToast('تم حذف الشهر');
+}
+function saveMonth() {
   var name = document.getElementById('inp-month').value.trim();
   if (!name) return;
-  getSubject().months.push({ id: Date.now(), name: name, days: [], gradeItems: [] });
+  var sub = getSubject();
+  if (_editState.monthId) {
+    var m = sub.months.find(function(item) { return item.id === _editState.monthId; });
+    if (m) m.name = name;
+    showToast('تم تعديل الشهر');
+  } else {
+    sub.months.push({ id: Date.now(), name: name, days: [], gradeItems: [] });
+    showToast('تم إضافة الشهر');
+  }
   document.getElementById('inp-month').value = '';
   saveDB(); closeModals(); renderMonths();
 }
@@ -1002,8 +922,13 @@ function renderMonths() {
   months.forEach(function(m) {
     var row = document.createElement('div');
     row.className = 'list-item';
-    row.innerHTML = '<span>' + m.name + '</span><span>❮</span>';
-    row.onclick = function() { cur.monthId = m.id; navigate('screen-month-detail', getSubject().name + ' - ' + m.name); };
+    row.innerHTML =
+      '<div class="list-main"><span class="list-title">' + m.name + '</span><span>❮</span></div>' +
+      '<div class="list-actions">' +
+        '<button class="mini-btn mini-edit" onclick="openEditMonthModal(event, ' + m.id + ')">تعديل</button>' +
+        '<button class="mini-btn mini-del" onclick="deleteMonth(event, ' + m.id + ')">حذف</button>' +
+      '</div>';
+    row.querySelector('.list-main').onclick = function() { cur.monthId = m.id; navigate('screen-month-detail', getSubject().name + ' - ' + m.name); };
     el.appendChild(row);
   });
 }
@@ -1015,10 +940,20 @@ function switchMonthTab(tab) {
   document.getElementById('view-grd').style.display = tab === 'grd' ? 'block' : 'none';
 }
 
-/* ---------------- التحضير: فردي فقط عند عدم تحضير اليوم، ومباشرة للقائمة إذا كان محضراً ---------------- */
-function isDayAlreadyPrepared(dayObj) {
-  if (!dayObj || !dayObj.records) return false;
-  return Object.keys(dayObj.records).length > 0 && dayObj.prepared === true;
+function deleteAttDay(ev, dayId) {
+  ev.stopPropagation();
+  if (!confirm('هل تريد حذف يوم التحضير هذا؟')) return;
+  var m = getMonth();
+  m.days = m.days.filter(function(d) { return d.id !== dayId; });
+  saveDB(); renderMonthDetail(); showToast('تم حذف يوم التحضير');
+}
+
+function deleteGradeItem(ev, gId) {
+  ev.stopPropagation();
+  if (!confirm('هل تريد حذف بند التقييم هذا؟')) return;
+  var m = getMonth();
+  m.gradeItems = m.gradeItems.filter(function(g) { return g.id !== gId; });
+  saveDB(); renderMonthDetail(); showToast('تم حذف بند التقييم');
 }
 
 function renderMonthDetail() {
@@ -1028,16 +963,13 @@ function renderMonthDetail() {
   m.days.forEach(function(d, idx) {
     var row = document.createElement('div');
     row.className = 'list-item';
-    var badge = isDayAlreadyPrepared(d) ? '<span class="c-green" style="font-size:12px;">(محضّر)</span>' : '<span class="c-yellow" style="font-size:12px;">(تحضير فردي)</span>';
-    row.innerHTML = '<span><b>' + (idx + 1) + '</b> - ' + d.dayName + ' ' + badge + '</span><span style="font-size:13px; color:#555;">' + d.greg + ' | <span class="c-green">' + d.hijri + '</span></span>';
-    row.onclick = function() {
+    row.innerHTML =
+      '<div class="list-main"><span><b>' + (idx + 1) + '</b> - ' + d.dayName + '</span><span style="font-size:13px; color:#555;">' + d.greg + ' | <span class="c-green">' + d.hijri + '</span></span></div>' +
+      '<div class="list-actions"><button class="mini-btn mini-del" onclick="deleteAttDay(event, ' + d.id + ')">حذف</button></div>';
+    row.querySelector('.list-main').onclick = function() {
       cur.dayId = d.id;
       cur.stepIdx = 0;
-      if (isDayAlreadyPrepared(d)) {
-        navigate('screen-day-att', d.dayName + ' - قائمة التحضير اليومي');
-      } else {
-        navigate('screen-step-att', d.dayName + ' - تحضير فردي');
-      }
+      navigate('screen-step-att', d.dayName + ' - تحضير فردي');
     };
     daysEl.appendChild(row);
   });
@@ -1047,8 +979,10 @@ function renderMonthDetail() {
   m.gradeItems.forEach(function(g) {
     var row = document.createElement('div');
     row.className = 'list-item';
-    row.innerHTML = '<span>' + g.title + '</span><span style="font-weight:bold; color:var(--primary);">' + g.max + '</span>';
-    row.onclick = function() { cur.gradeItemId = g.id; navigate('screen-grade-entry', g.title + ' (' + g.max + ')'); };
+    row.innerHTML =
+      '<div class="list-main"><span>' + g.title + '</span><span style="font-weight:bold; color:var(--primary);">' + g.max + '</span></div>' +
+      '<div class="list-actions"><button class="mini-btn mini-del" onclick="deleteGradeItem(event, ' + g.id + ')">حذف</button></div>';
+    row.querySelector('.list-main').onclick = function() { cur.gradeItemId = g.id; navigate('screen-grade-entry', g.title + ' (' + g.max + ')'); };
     grdEl.appendChild(row);
   });
 }
@@ -1068,7 +1002,7 @@ function addAttDay() {
   var records = {};
   var notes = {};
   getClass().students.forEach(function(st) { records[st.id] = 'H'; notes[st.id] = ''; });
-  var newDay = { id: Date.now(), dayName: dayName, greg: greg, hijri: hijri, records: records, notes: notes, prepared: false };
+  var newDay = { id: Date.now(), dayName: dayName, greg: greg, hijri: hijri, records: records, notes: notes };
   getMonth().days.push(newDay);
   saveDB(); closeModals();
   cur.dayId = newDay.id; cur.stepIdx = 0;
@@ -1109,17 +1043,23 @@ function renderStepAtt() {
 
 function pickStepStatus(code) {
   var day = getMonth().days.find(function(d) { return d.id === cur.dayId; });
-  var st = getClass().students[cur.stepIdx];
+  var students = getClass().students;
+  var st = students[cur.stepIdx];
+  if (!st) return;
   day.records[st.id] = code;
-  day.prepared = true;
   saveDB();
-  renderStepAtt();
+
+  if (cur.stepIdx < students.length - 1) {
+    cur.stepIdx++;
+    renderStepAtt();
+  } else {
+    showToast('اكتمل التحضير لجميع الطلاب');
+    cur.filter = 'ALL';
+    navigate('screen-day-att', 'قائمة التحضير اليومي');
+  }
 }
 
 function nextStudentStep() {
-  var day = getMonth().days.find(function(d) { return d.id === cur.dayId; });
-  day.prepared = true;
-  saveDB();
   var students = getClass().students;
   if (cur.stepIdx < students.length - 1) {
     cur.stepIdx++;
@@ -1153,57 +1093,6 @@ function labelFor(code) {
   return 'ح';
 }
 
-/* ---------------- الضغط الطويل لتعديل حالة الطالب ---------------- */
-function bindLongPressOnStudentCells() {
-  var cells = document.querySelectorAll('.lp-day-student');
-  cells.forEach(function(cell) {
-    var stId = Number(cell.getAttribute('data-sid'));
-    var longPressed = false;
-    var timer = null;
-
-    var startPress = function() {
-      longPressed = false;
-      timer = setTimeout(function() {
-        longPressed = true;
-        openQuickStatusModal(stId);
-      }, 520);
-    };
-
-    var cancelPress = function() {
-      if (timer) { clearTimeout(timer); timer = null; }
-    };
-
-    cell.addEventListener('touchstart', startPress, { passive: true });
-    cell.addEventListener('touchend', cancelPress);
-    cell.addEventListener('touchmove', cancelPress);
-    cell.addEventListener('mousedown', startPress);
-    cell.addEventListener('mouseup', cancelPress);
-    cell.addEventListener('mouseleave', cancelPress);
-    cell.addEventListener('click', function() {
-      if (!longPressed) openStudentProfile(stId);
-    });
-  });
-}
-
-function openQuickStatusModal(stId) {
-  var st = getClass().students.find(function(s) { return s.id === stId; });
-  if (!st) return;
-  cur.quickStudentId = stId;
-  document.getElementById('quick-status-student-title').innerText = 'الطالب: ' + st.name;
-  openModal('modal-quick-status');
-}
-
-function applyQuickStudentStatus(code) {
-  if (!cur.quickStudentId) return;
-  var day = getMonth().days.find(function(d) { return d.id === cur.dayId; });
-  day.records[cur.quickStudentId] = code;
-  day.prepared = true;
-  saveDB();
-  closeModals();
-  renderDayAtt();
-  showToast('تم تحديث حالة الطالب');
-}
-
 function renderDayAtt() {
   var day = getMonth().days.find(function(d) { return d.id === cur.dayId; });
   var students = getClass().students;
@@ -1229,11 +1118,10 @@ function renderDayAtt() {
     if (cur.filter !== 'ALL' && val !== cur.filter) return;
     tbody.innerHTML += '<tr>' +
       '<td><b>' + (idx + 1) + '</b></td>' +
-      '<td class="name-col lp-day-student" data-sid="' + st.id + '">' + st.name + '</td>' +
+      '<td class="name-col" onclick="openStudentProfile(' + st.id + ')">' + st.name + '</td>' +
       '<td><span class="status-badge st-' + val.toLowerCase() + '" onclick="toggleAtt(' + st.id + ')">' + labelFor(val) + '</span></td>' +
       '</tr>';
   });
-  bindLongPressOnStudentCells();
 }
 
 function toggleAtt(stId) {
@@ -1241,7 +1129,6 @@ function toggleAtt(stId) {
   var order = ['H', 'G', 'M'];
   var current = day.records[stId] || 'H';
   day.records[stId] = order[(order.indexOf(current) + 1) % 3];
-  day.prepared = true;
   saveDB(); renderDayAtt();
 }
 
@@ -1282,13 +1169,22 @@ function showMonthAttStats() {
   navigate('screen-att-stats', 'إحصائية الحضور والغياب');
 }
 
+function openAddGradeItemModal() {
+  _editState.gradeItemId = null;
+  document.getElementById('modal-grade-title').innerText = 'إضافة تقييم للشهر';
+  document.getElementById('sel-grade-preset').value = 'واجب|20';
+  document.getElementById('inp-grade-title').value = 'واجب';
+  document.getElementById('inp-grade-max').value = '20';
+  openModal('modal-grade-item');
+}
+
 function applyGradePreset() {
   var parts = document.getElementById('sel-grade-preset').value.split('|');
   if (parts[0] !== 'custom') document.getElementById('inp-grade-title').value = parts[0];
   document.getElementById('inp-grade-max').value = parts[1];
 }
 
-function addGradeItem() {
+function saveGradeItem() {
   var title = document.getElementById('inp-grade-title').value.trim();
   var max = Number(document.getElementById('inp-grade-max').value) || 20;
   if (!title) return;
@@ -1297,30 +1193,6 @@ function addGradeItem() {
   saveDB(); closeModals();
   cur.gradeItemId = newItem.id;
   navigate('screen-grade-entry', title + ' (' + max + ')');
-}
-
-function getManualExamKey(clsId, termName, subId, stId) {
-  return clsId + '__' + termName + '__' + subId + '__' + stId;
-}
-
-function getManualExamScore(stId) {
-  var cls = getClass();
-  var sub = getSubject();
-  if (!cls || !sub || !memDB.termExams) return 0;
-  var key = getManualExamKey(cls.id, cur.term, sub.id, stId);
-  return Number(memDB.termExams[key] || 0);
-}
-
-function setManualExamScore(stId, val) {
-  var cls = getClass();
-  var sub = getSubject();
-  if (!cls || !sub) return;
-  if (!memDB.termExams) memDB.termExams = {};
-  var key = getManualExamKey(cls.id, cur.term, sub.id, stId);
-  memDB.termExams[key] = val === '' ? 0 : Number(val);
-  saveDB();
-  renderSubjectSummary();
-  renderConsolidatedSheet();
 }
 
 function renderGradeEntry() {
@@ -1340,7 +1212,7 @@ function renderGradeEntry() {
 
 function updateScore(stId, val) {
   var item = getMonth().gradeItems.find(function(g) { return g.id === cur.gradeItemId; });
-  item.scores[st.id] = val === '' ? undefined : Number(val);
+  item.scores[stId] = val === '' ? undefined : Number(val);
   saveDB();
 }
 
@@ -1378,6 +1250,10 @@ function getMonthTotalScore(monthObj, stId) {
     if (g.scores && g.scores[stId] !== undefined) sum += Number(g.scores[stId]);
   });
   return sum;
+}
+
+function getMonthExamScore(monthObj, stId) {
+  return getMonthCategoryScore(monthObj, stId, 'EXAM');
 }
 
 function openClassMonthsSheet() {
@@ -1425,54 +1301,48 @@ function renderClassMonthsSheet() {
 }
 
 function openSubjectMonthsSummary() {
-  if (!getSubject() && getClass() && getClass().subjects.length) {
-    var firstSub = getClass().subjects.find(function(s) { return s.term === cur.term; }) || getClass().subjects[0];
-    if (firstSub) cur.subjectId = firstSub.id;
-  }
-  if (!getSubject()) { showToast('أضف مادة أولاً'); return; }
   navigate('screen-subject-summary', 'محصلة المادة - ' + getSubject().name);
 }
 
-/* محصلة المادة: مجموع الشهر 1 + 2 + 3 ثم محصلة الشهر بالقسمة على 15 لثلاثة الأشهر + اختبار مضاف يدوياً من الكشف التفصيلي = المجموع النهائي */
 function renderSubjectSummary() {
   var cls = getClass();
   var sub = getSubject();
   var months = sub.months || [];
   var nMonths = months.length;
-  var divisor = (nMonths === 3) ? 15 : (nMonths > 0 ? (5 * nMonths) : 15);
+  var divisor = nMonths > 0 ? (5 * nMonths) : 5;
 
   document.getElementById('subject-summary-banner').innerText =
-    sub.name + ' (' + cur.term + ') | محصلة الشهر = مجموع الأشهر ÷ ' + divisor + ' | الاختبار يُدخل يدوياً من كشف الفصل التفصيلي';
+    sub.name + ' (' + cur.term + ') | عدد الأشهر: ' + nMonths + ' | معامل القسمة على المحصلة: ' + divisor;
 
   var thead = document.getElementById('thead-subject-summary');
   var tbody = document.getElementById('tbody-subject-summary');
 
-  var thHtml = '<tr><th>م</th><th>الاسم</th>';
-  var showCols = Math.max(3, nMonths);
-  for (var c = 0; c < showCols; c++) {
-    thHtml += '<th>مجموع الشهر ' + (c + 1) + '</th>';
-  }
-  thHtml += '<th>محصلة الشهر (÷' + divisor + ')</th><th>اختبار</th><th>المجموع النهائي</th></tr>';
+  var thHtml = '<tr><th>م</th><th>إسم الطالب</th>';
+  months.forEach(function(m) { thHtml += '<th>' + m.name + '</th>'; });
+  thHtml += '<th>مجموع الأشهر</th><th>محصلة (' + divisor + ')</th><th>اختبار</th><th>المجموع النهائي</th></tr>';
   thead.innerHTML = thHtml;
 
   tbody.innerHTML = '';
   cls.students.forEach(function(st, idx) {
     var monthsSum = 0;
+    var examSum = 0;
     var colsHtml = '';
-    for (var i = 0; i < showCols; i++) {
-      var mTot = months[i] ? getMonthTotalScore(months[i], st.id) : 0;
+    months.forEach(function(m) {
+      var mTot = getMonthTotalScore(m, st.id);
+      var mExam = getMonthExamScore(m, st.id);
       monthsSum += mTot;
+      examSum += mExam;
       colsHtml += '<td>' + mTot + '</td>';
-    }
-    var mohassala = Number((monthsSum / divisor).toFixed(2));
-    var manualExam = getManualExamScore(st.id);
-    var finalTotal = Number((mohassala + manualExam).toFixed(2));
+    });
+    var mohassala = nMonths > 0 ? Number((monthsSum / divisor).toFixed(2)) : 0;
+    var finalTotal = Number((mohassala + examSum).toFixed(2));
     tbody.innerHTML += '<tr>' +
       '<td><b>' + (idx + 1) + '</b></td>' +
       '<td class="name-col">' + st.name + '</td>' +
       colsHtml +
+      '<td><b>' + monthsSum + '</b></td>' +
       '<td style="color:var(--primary); font-weight:bold;">' + mohassala + '</td>' +
-      '<td><b>' + manualExam + '</b></td>' +
+      '<td>' + examSum + '</td>' +
       '<td class="c-green"><b>' + finalTotal + '</b></td>' +
       '</tr>';
   });
@@ -1486,17 +1356,16 @@ function openTermAllSubjectsSheet() {
 function getStudentSubjectBreakdown(subObj, stId) {
   var months = subObj.months || [];
   var nMonths = months.length;
-  var divisor = (nMonths === 3) ? 15 : (nMonths > 0 ? (5 * nMonths) : 15);
+  var divisor = nMonths > 0 ? (5 * nMonths) : 5;
   var monthsSum = 0;
+  var examSum = 0;
   months.forEach(function(m) {
     monthsSum += getMonthTotalScore(m, stId);
+    examSum += getMonthExamScore(m, stId);
   });
-  var mohassala = Number((monthsSum / divisor).toFixed(2));
-  var cls = getClass();
-  var key = getManualExamKey(cls.id, cur.term, subObj.id, stId);
-  var exam = Number((memDB.termExams && memDB.termExams[key]) || 0);
-  var total = Number((mohassala + exam).toFixed(2));
-  return { mohassala: mohassala, exam: exam, total: total };
+  var mohassala = nMonths > 0 ? Number((monthsSum / divisor).toFixed(2)) : 0;
+  var total = Number((mohassala + examSum).toFixed(2));
+  return { mohassala: mohassala, exam: examSum, total: total };
 }
 
 function renderConsolidatedSheet() {
@@ -1550,14 +1419,14 @@ function renderConsolidatedSheet() {
       tbody.innerHTML += '<tr><td><b>' + (idx + 1) + '</b></td><td class="name-col">' + st.name + '</td>' + c1Html + c2Html + '<td style="color:var(--primary); font-weight:800;">' + grand + '</td></tr>';
     });
   } else {
-    document.getElementById('consolidated-banner').innerText = cls.name + ' - ' + cur.term + ' (أدخل الاختبار يدوياً لكل طالب؛ يظهر في محصلة المادة والكشف العام)';
+    document.getElementById('consolidated-banner').innerText = cls.name + ' - ' + cur.term + ' (اسم المادة فوق: محصلة - اختبار - مجموع)';
     var subs = cls.subjects.filter(function(s) { return s.term === cur.term; });
 
-    var h1 = '<tr><th rowspan="2">م</th><th rowspan="2">الاسم</th>';
+    var h1 = '<tr><th rowspan="2">م</th><th rowspan="2">إسم الطالب</th>';
     var h2 = '<tr>';
     subs.forEach(function(s) {
       h1 += '<th colspan="3" class="sub-group-hdr">' + s.name + '</th>';
-      h2 += '<th>محصلة</th><th>اختبار (يدوي)</th><th>مجموع</th>';
+      h2 += '<th>محصلة</th><th>اختبار</th><th>مجموع</th>';
     });
     h1 += '<th rowspan="2">المجموع الكلي</th></tr>';
     h2 += '</tr>';
@@ -1570,34 +1439,22 @@ function renderConsolidatedSheet() {
       subs.forEach(function(s) {
         var b = getStudentSubjectBreakdown(s, st.id);
         totAll += b.total;
-        var exKey = getManualExamKey(cls.id, cur.term, s.id, st.id);
-        var curExVal = (memDB.termExams && memDB.termExams[exKey] !== undefined) ? memDB.termExams[exKey] : 0;
-        cols += '<td>' + b.mohassala + '</td>' +
-                '<td><input type="number" class="grade-input" min="0" max="100" step="0.5" value="' + curExVal + '" onchange="updateTermDetailedExam(\'' + exKey + '\', this.value)"></td>' +
-                '<td><b>' + b.total + '</b></td>';
+        cols += '<td>' + b.mohassala + '</td><td>' + b.exam + '</td><td><b>' + b.total + '</b></td>';
       });
       tbody.innerHTML += '<tr><td><b>' + (idx + 1) + '</b></td><td class="name-col">' + st.name + '</td>' + cols + '<td style="color:var(--primary); font-weight:800;">' + Number(totAll.toFixed(2)) + '</td></tr>';
     });
   }
 }
 
-function updateTermDetailedExam(exKey, val) {
-  if (!memDB.termExams) memDB.termExams = {};
-  memDB.termExams[exKey] = val === '' ? 0 : Number(val);
-  saveDB();
-  renderConsolidatedSheet();
-  if (getSubject()) renderSubjectSummary();
-}
-
-/* ---------------- التصدير (Excel و PDF والتصدير الكلي للجهاز) ---------------- */
 function exportMonthCombinedExcel() {
   var cls = getClass();
   var sub = getSubject();
   var m = getMonth();
-  var csv = "\uFEFF";
+  var csv = "﻿";
   csv += "م,إسم الطالب,حاضر (ح),غائب (غ),مريض/م (م)";
   m.gradeItems.forEach(function(g) { csv += ',"' + g.title + ' (' + g.max + ')"'; });
-  csv += ",مجموع الدرجات\n";
+  csv += ",مجموع الدرجات
+";
 
   cls.students.forEach(function(st, idx) {
     var cH = 0, cG = 0, cM = 0;
@@ -1612,39 +1469,38 @@ function exportMonthCombinedExcel() {
       gSum += sc;
       gCols += ',' + sc;
     });
-    csv += (idx + 1) + ',"' + st.name + '",' + cH + ',' + cG + ',' + cM + gCols + ',' + gSum + '\n';
+    csv += (idx + 1) + ',"' + st.name + '",' + cH + ',' + cG + ',' + cM + gCols + ',' + gSum + '
+';
   });
 
   downloadFile(csv, cls.name + '_' + sub.name + '_' + m.name + '_حضور_ودرجات.csv', 'text/csv;charset=utf-8;');
-  showToast('تم حفظ ملف Excel في مجلد التنزيلات (Downloads) على جهازك');
+  showToast('تم تجهيز ملف Excel (حضور ودرجات الشهر)');
 }
 
-function exportMonthCombinedPDF() { exportPDFDocument('حضور ودرجات الشهر'); }
-
-function exportPDFDocument(titleText) {
-  showToast('جاري فتح نافذة ' + titleText + ' — اختر حفظ كـ PDF');
-  setTimeout(function() { window.print(); }, 120);
-}
+function exportMonthCombinedPDF() { window.print(); }
 
 function exportTableCSV(type) {
   var cls = getClass();
   var m = getMonth();
-  var csv = "\uFEFF";
+  var csv = "﻿";
   if (type === 'att') {
-    csv += "م,إسم الطالب,مريض/م (م),غائب (غ),حاضر (ح)\n";
+    csv += "م,إسم الطالب,مريض/م (م),غائب (غ),حاضر (ح)
+";
     cls.students.forEach(function(st, idx) {
       var cH = 0, cM = 0, cG = 0;
       m.days.forEach(function(d) {
         var val = d.records[st.id] || 'H';
         if (val === 'H') cH++; else if (val === 'M') cM++; else if (val === 'G') cG++;
       });
-      csv += (idx + 1) + ',"' + st.name + '",' + cM + ',' + cG + ',' + cH + '\n';
+      csv += (idx + 1) + ',"' + st.name + '",' + cM + ',' + cG + ',' + cH + '
+';
     });
   } else {
     var headers = ["م", "إسم الطالب"];
     m.gradeItems.forEach(function(g) { headers.push(g.title + " (" + g.max + ")"); });
     headers.push("المجموع", "النسبة %");
-    csv += headers.join(",") + "\n";
+    csv += headers.join(",") + "
+";
     var maxTotal = m.gradeItems.reduce(function(sum, g) { return sum + g.max; }, 0);
     cls.students.forEach(function(st, idx) {
       var total = 0;
@@ -1654,132 +1510,102 @@ function exportTableCSV(type) {
         return sc;
       });
       var pct = maxTotal > 0 ? Math.round((total / maxTotal) * 100) : 0;
-      csv += (idx + 1) + ',"' + st.name + '",' + cols.join(",") + ',' + total + ',' + pct + '%\n';
+      csv += (idx + 1) + ',"' + st.name + '",' + cols.join(",") + ',' + total + ',' + pct + '%
+';
     });
   }
   downloadFile(csv, cls.name + '_' + m.name + '_' + (type === 'att' ? 'الحضور' : 'الدرجات') + '.csv', 'text/csv;charset=utf-8;');
-  showToast('تم حفظ ملف Excel في مجلد التنزيلات (Downloads) على جهازك');
+  showToast('تم تجهيز ملف Excel');
 }
 
 function exportTableElementCSV(tableId, filename) {
   var tbl = document.getElementById(tableId);
-  var csv = "\uFEFF";
+  var csv = "﻿";
   for (var r = 0; r < tbl.rows.length; r++) {
     var rowVals = [];
     for (var c = 0; c < tbl.rows[r].cells.length; c++) {
-      var inp = tbl.rows[r].cells[c].querySelector('input');
-      var txt = inp ? inp.value : tbl.rows[r].cells[c].innerText;
-      txt = String(txt || '').replace(/\n/g, ' ').replace(/"/g, '""');
+      var txt = tbl.rows[r].cells[c].innerText.replace(/
+/g, ' ').replace(/"/g, '""');
       rowVals.push('"' + txt + '"');
     }
-    csv += rowVals.join(",") + "\n";
+    csv += rowVals.join(",") + "
+";
   }
   downloadFile(csv, filename, 'text/csv;charset=utf-8;');
-  showToast('تم حفظ ملف Excel في مجلد التنزيلات (Downloads)');
+  showToast('تم تصدير ملف Excel');
 }
 
 function exportClassMonthsExcel() { exportTableElementCSV('tbl-class-months', getClass().name + '_' + cur.term + '_كشف_الصف.csv'); }
-
 function exportSubjectSummaryExcel() {
   var tbl = document.querySelector('#screen-subject-summary table');
-  var csv = "\uFEFF";
+  var csv = "﻿";
   for (var r = 0; r < tbl.rows.length; r++) {
     var rowVals = [];
     for (var c = 0; c < tbl.rows[r].cells.length; c++) {
-      var txt = tbl.rows[r].cells[c].innerText.replace(/\n/g, ' ').replace(/"/g, '""');
-      rowVals.push('"' + txt + '"');
+      rowVals.push('"' + tbl.rows[r].cells[c].innerText.replace(/"/g, '""') + '"');
     }
-    csv += rowVals.join(",") + "\n";
+    csv += rowVals.join(",") + "
+";
   }
   downloadFile(csv, getSubject().name + '_محصلة_المادة.csv', 'text/csv;charset=utf-8;');
-  showToast('تم حفظ محصلة المادة Excel في مجلد التنزيلات (Downloads)');
+  showToast('تم تصدير محصلة المادة Excel');
 }
-
 function exportConsolidatedExcel() {
   var tbl = document.querySelector('#screen-consolidated-sheet table');
-  var csv = "\uFEFF";
+  var csv = "﻿";
   for (var r = 0; r < tbl.rows.length; r++) {
     var rowVals = [];
     for (var c = 0; c < tbl.rows[r].cells.length; c++) {
-      var inp = tbl.rows[r].cells[c].querySelector('input');
-      var txt = inp ? inp.value : tbl.rows[r].cells[c].innerText;
-      txt = String(txt || '').replace(/\n/g, ' ').replace(/"/g, '""');
-      rowVals.push('"' + txt + '"');
+      rowVals.push('"' + tbl.rows[r].cells[c].innerText.replace(/"/g, '""') + '"');
     }
-    csv += rowVals.join(",") + "\n";
+    csv += rowVals.join(",") + "
+";
   }
   var title = cur.consolidatedMode === 'ANNUAL' ? 'كشف_عام_الفصلين.csv' : ('كشف_' + cur.term + '_التفصيلي.csv');
   downloadFile(csv, title, 'text/csv;charset=utf-8;');
-  showToast('تم حفظ الكشف Excel في مجلد التنزيلات (Downloads)');
+  showToast('تم تصدير الكشف Excel');
 }
 
 function downloadFile(content, filename, mime) {
-  try {
-    var blob = new Blob([content], { type: mime });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function() { URL.revokeObjectURL(url); }, 2500);
-  } catch(e) {}
-}
-
-function exportFullBackupToDevice() {
-  var filename = "نسخة_الشامي_الكاملة_" + today.toISOString().slice(0, 10) + ".json";
-  var jsonStr = JSON.stringify(memDB, null, 2);
-  downloadFile(jsonStr, filename, "application/octet-stream");
-  document.getElementById('txt-backup-json').value = jsonStr;
-  document.getElementById('modal-backup-export').setAttribute('data-filename', filename);
-  openModal('modal-backup-export');
-  showToast('تم إرسال النسخة الكاملة لملفات الجهاز (Downloads)');
-}
-
-function retryDownloadBackup() {
-  var modal = document.getElementById('modal-backup-export');
-  var filename = modal.getAttribute('data-filename') || 'نسخة_الشامي_الكاملة.json';
-  var jsonStr = document.getElementById('txt-backup-json').value;
-  var uri = 'data:application/json;charset=utf-8,' + encodeURIComponent(jsonStr);
+  var blob = new Blob([content], { type: mime });
   var a = document.createElement('a');
-  a.href = uri;
+  a.href = URL.createObjectURL(blob);
   a.download = filename;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  showToast('تم إرسال أمر الحفظ إلى الجهاز');
 }
 
-function copyBackupText() {
-  var txt = document.getElementById('txt-backup-json').value;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(txt).then(function() { showToast('تم نسخ النسخة الكاملة'); });
-  } else {
-    var el = document.getElementById('txt-backup-json');
-    el.select();
-    document.execCommand('copy');
-    showToast('تم نسخ النسخة الكاملة');
-  }
+function exportBackup() {
+  downloadFile(JSON.stringify(memDB, null, 2), "نسخة_احتياطية_ادارة_الصف_v5.json", "application/json;charset=utf-8;");
+  showToast('تم حفظ النسخة الاحتياطية');
 }
 
-function shareBackupFile() {
-  var modal = document.getElementById('modal-backup-export');
-  var filename = modal.getAttribute('data-filename') || 'نسخة_الشامي_الكاملة.json';
-  var jsonStr = document.getElementById('txt-backup-json').value;
-  try {
-    var file = new File([jsonStr], filename, { type: 'application/json' });
-    if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
-      navigator.share({ title: filename, files: [file] }).catch(function() {});
-      return;
+function triggerImportBackup() {
+  document.getElementById('file-import-json').click();
+}
+
+function handleImportBackupFile(event) {
+  var file = event.target.files && event.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var parsed = JSON.parse(e.target.result);
+      if (!parsed || !Array.isArray(parsed.years)) {
+        showToast('ملف النسخة الاحتياطية غير صالح');
+        return;
+      }
+      memDB = parsed;
+      saveDB();
+      renderYears();
+      showToast('تم استعادة النسخة الاحتياطية بنجاح');
+    } catch(err) {
+      showToast('تعذر قراءة ملف النسخة الاحتياطية');
     }
-  } catch(e) {}
-  if (navigator.share) {
-    navigator.share({ title: filename, text: jsonStr }).catch(function() {});
-  } else {
-    copyBackupText();
-  }
+  };
+  reader.readAsText(file, 'utf-8');
+  event.target.value = '';
 }
 
 function renderCurrentScreen(id) {
@@ -1797,22 +1623,6 @@ function renderCurrentScreen(id) {
   if (id === 'screen-subject-summary') renderSubjectSummary();
   if (id === 'screen-consolidated-sheet') renderConsolidatedSheet();
 }
-
-/* استعادة الجلسة الأخيرة عند انطفاء الجهاز أو إغلاقه */
-(function initApp() {
-  if (memDB.lastSession && memDB.lastSession.navStack && memDB.lastSession.navStack.length) {
-    navStack = memDB.lastSession.navStack;
-    cur = Object.assign(cur, memDB.lastSession.cur || {});
-    var topItem = navStack[navStack.length - 1];
-    showOnlyScreen(topItem.id, topItem.title);
-  } else {
-    showOnlyScreen('screen-home', 'إدارة الصف');
-  }
-
-  if (memDB.security && memDB.security.enabled && memDB.security.password) {
-    document.getElementById('lock-screen').classList.add('active');
-  }
-})();
 </script>
 </body>
 </html>
