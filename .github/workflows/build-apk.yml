@@ -73,8 +73,10 @@ jobs:
             for d in android/app/src/main/res/mipmap-*; do
               if [ -d "$d" ]; then
                 cp "$ICON_SRC" "$d/ic_launcher_foreground.png" 2>/dev/null || true
-                cp "$ICON_SRC" "$d/ic_launcher.png" 2>/dev/null || true
-                cp "$ICON_SRC" "$d/ic_launcher_round.png" 2>/dev/null || true
+                if [ "$(basename "$d")" != "mipmap-anydpi-v26" ]; then
+                  cp "$ICON_SRC" "$d/ic_launcher.png" 2>/dev/null || true
+                  cp "$ICON_SRC" "$d/ic_launcher_round.png" 2>/dev/null || true
+                fi
               fi
             done
           fi
