@@ -508,6 +508,14 @@
 </div></div>
 
 <script>
+window.onerror = function(msg, url, line, col) {
+  var t = document.getElementById('toast');
+  if (t) {
+    t.innerText = 'خطأ: ' + msg + ' (سطر ' + line + ')';
+    t.style.display = 'block';
+  }
+};
+
 var memDB = { years: [] };
 var _safeMemFallback = null;
 var _editState = { yearId: null, classId: null, studentId: null, subjectId: null, monthId: null, gradeItemId: null };
@@ -765,8 +773,7 @@ function openBulkStudentsModal() {
 function saveBulkStudents() {
   var raw = document.getElementById('inp-bulk-names').value || '';
   var gender = document.getElementById('inp-bulk-gender').value;
-  var lines = raw.split(/?
-/).map(function(l) { return l.trim(); }).filter(function(l) { return l.length > 0; });
+  var lines = raw.split(/\r?\n/).map(function(l) { return l.trim(); }).filter(function(l) { return l.length > 0; });
   if (!lines.length) { showToast('أدخل اسماً واحداً على الأقل'); return; }
   var cls = getClass();
   lines.forEach(function(nm, i) {
@@ -1453,8 +1460,7 @@ function exportMonthCombinedExcel() {
   var csv = "﻿";
   csv += "م,إسم الطالب,حاضر (ح),غائب (غ),مريض/م (م)";
   m.gradeItems.forEach(function(g) { csv += ',"' + g.title + ' (' + g.max + ')"'; });
-  csv += ",مجموع الدرجات
-";
+  csv += ",مجموع الدرجات\n";
 
   cls.students.forEach(function(st, idx) {
     var cH = 0, cG = 0, cM = 0;
@@ -1469,8 +1475,7 @@ function exportMonthCombinedExcel() {
       gSum += sc;
       gCols += ',' + sc;
     });
-    csv += (idx + 1) + ',"' + st.name + '",' + cH + ',' + cG + ',' + cM + gCols + ',' + gSum + '
-';
+    csv += (idx + 1) + ',"' + st.name + '",' + cH + ',' + cG + ',' + cM + gCols + ',' + gSum + '\n';
   });
 
   downloadFile(csv, cls.name + '_' + sub.name + '_' + m.name + '_حضور_ودرجات.csv', 'text/csv;charset=utf-8;');
@@ -1484,23 +1489,20 @@ function exportTableCSV(type) {
   var m = getMonth();
   var csv = "﻿";
   if (type === 'att') {
-    csv += "م,إسم الطالب,مريض/م (م),غائب (غ),حاضر (ح)
-";
+    csv += "م,إسم الطالب,مريض/م (م),غائب (غ),حاضر (ح)\n";
     cls.students.forEach(function(st, idx) {
       var cH = 0, cM = 0, cG = 0;
       m.days.forEach(function(d) {
         var val = d.records[st.id] || 'H';
         if (val === 'H') cH++; else if (val === 'M') cM++; else if (val === 'G') cG++;
       });
-      csv += (idx + 1) + ',"' + st.name + '",' + cM + ',' + cG + ',' + cH + '
-';
+      csv += (idx + 1) + ',"' + st.name + '",' + cM + ',' + cG + ',' + cH + '\n';
     });
   } else {
     var headers = ["م", "إسم الطالب"];
     m.gradeItems.forEach(function(g) { headers.push(g.title + " (" + g.max + ")"); });
     headers.push("المجموع", "النسبة %");
-    csv += headers.join(",") + "
-";
+    csv += headers.join(",") + "\n";
     var maxTotal = m.gradeItems.reduce(function(sum, g) { return sum + g.max; }, 0);
     cls.students.forEach(function(st, idx) {
       var total = 0;
@@ -1510,8 +1512,7 @@ function exportTableCSV(type) {
         return sc;
       });
       var pct = maxTotal > 0 ? Math.round((total / maxTotal) * 100) : 0;
-      csv += (idx + 1) + ',"' + st.name + '",' + cols.join(",") + ',' + total + ',' + pct + '%
-';
+      csv += (idx + 1) + ',"' + st.name + '",' + cols.join(",") + ',' + total + ',' + pct + '%\n';
     });
   }
   downloadFile(csv, cls.name + '_' + m.name + '_' + (type === 'att' ? 'الحضور' : 'الدرجات') + '.csv', 'text/csv;charset=utf-8;');
@@ -1520,46 +1521,46 @@ function exportTableCSV(type) {
 
 function exportTableElementCSV(tableId, filename) {
   var tbl = document.getElementById(tableId);
-  var csv = "﻿";
+  var csv = "\ufeff";
   for (var r = 0; r < tbl.rows.length; r++) {
     var rowVals = [];
     for (var c = 0; c < tbl.rows[r].cells.length; c++) {
-      var txt = tbl.rows[r].cells[c].innerText.replace(/
-/g, ' ').replace(/"/g, '""');
+      var txt = tbl.rows[r].cells[c].innerText.replace(/\r?\n/g, ' ').replace(/"/g, '""');
       rowVals.push('"' + txt + '"');
     }
-    csv += rowVals.join(",") + "
-";
+    csv += rowVals.join(",") + "\n";
   }
   downloadFile(csv, filename, 'text/csv;charset=utf-8;');
   showToast('تم تصدير ملف Excel');
 }
 
-function exportClassMonthsExcel() { exportTableElementCSV('tbl-class-months', getClass().name + '_' + cur.term + '_كشف_الصف.csv'); }
+function exportClassMonthsExcel() {
+  exportTableElementCSV('tbl-class-months', getClass().name + '_' + cur.term + '_كشف_الصف.csv');
+}
+
 function exportSubjectSummaryExcel() {
   var tbl = document.querySelector('#screen-subject-summary table');
-  var csv = "﻿";
+  var csv = "\ufeff";
   for (var r = 0; r < tbl.rows.length; r++) {
     var rowVals = [];
     for (var c = 0; c < tbl.rows[r].cells.length; c++) {
-      rowVals.push('"' + tbl.rows[r].cells[c].innerText.replace(/"/g, '""') + '"');
+      rowVals.push('"' + tbl.rows[r].cells[c].innerText.replace(/\r?\n/g, ' ').replace(/"/g, '""') + '"');
     }
-    csv += rowVals.join(",") + "
-";
+    csv += rowVals.join(",") + "\n";
   }
   downloadFile(csv, getSubject().name + '_محصلة_المادة.csv', 'text/csv;charset=utf-8;');
   showToast('تم تصدير محصلة المادة Excel');
 }
+
 function exportConsolidatedExcel() {
   var tbl = document.querySelector('#screen-consolidated-sheet table');
-  var csv = "﻿";
+  var csv = "\ufeff";
   for (var r = 0; r < tbl.rows.length; r++) {
     var rowVals = [];
     for (var c = 0; c < tbl.rows[r].cells.length; c++) {
-      rowVals.push('"' + tbl.rows[r].cells[c].innerText.replace(/"/g, '""') + '"');
+      rowVals.push('"' + tbl.rows[r].cells[c].innerText.replace(/\r?\n/g, ' ').replace(/"/g, '""') + '"');
     }
-    csv += rowVals.join(",") + "
-";
+    csv += rowVals.join(",") + "\n";
   }
   var title = cur.consolidatedMode === 'ANNUAL' ? 'كشف_عام_الفصلين.csv' : ('كشف_' + cur.term + '_التفصيلي.csv');
   downloadFile(csv, title, 'text/csv;charset=utf-8;');
@@ -1623,6 +1624,16 @@ function renderCurrentScreen(id) {
   if (id === 'screen-subject-summary') renderSubjectSummary();
   if (id === 'screen-consolidated-sheet') renderConsolidatedSheet();
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+  var enterBtn = document.getElementById('enter-btn');
+  if (enterBtn && !enterBtn.getAttribute('data-bound')) {
+    enterBtn.setAttribute('data-bound', '1');
+    enterBtn.addEventListener('click', function() {
+      navigate('screen-years', 'العام الدراسي');
+    });
+  }
+});
 </script>
 </body>
 </html>
