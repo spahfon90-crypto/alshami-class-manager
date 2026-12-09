@@ -28,12 +28,37 @@ jobs:
           mkdir -p www
           cp index.html www/
           cp manifest.json www/ 2>/dev/null || true
-          cp *.png *.svg www/ 2>/dev/null || true
+          cp *.png *.svg *.jpg *.jpeg www/ 2>/dev/null || true
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "إدارة الصف" "com.alshami.classmanager" --web-dir=www
           npx cap add android
-          mkdir -p assets
+
+          mkdir -p android/app/src/main/res/values
+          cat << 'EOF' > android/app/src/main/res/values/ic_launcher_background.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="ic_launcher_background">#15803d</color>
+          </resources>
+          EOF
+
+          mkdir -p android/app/src/main/res/mipmap-anydpi-v26
+          cat << 'EOF' > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background"/>
+              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+          </adaptive-icon>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background"/>
+              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+          </adaptive-icon>
+          EOF
+
           ICON_SRC=""
           for candidate in icon-512.png icon.png logo.png app-icon.png icon-192.png; do
             if [ -f "$candidate" ]; then
@@ -45,10 +70,13 @@ jobs:
             ICON_SRC=$(find . -maxdepth 1 -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) | head -n 1)
           fi
           if [ -n "$ICON_SRC" ]; then
-            cp "$ICON_SRC" assets/icon-only.png
-            cp "$ICON_SRC" assets/icon-foreground.png
-            cp "$ICON_SRC" assets/splash.png
-            npx capacitor-assets generate --android --iconBackgroundColor '#15803d' --splashBackgroundColor '#f1f8f1' || true
+            for d in android/app/src/main/res/mipmap-*; do
+              if [ -d "$d" ]; then
+                cp "$ICON_SRC" "$d/ic_launcher_foreground.png" 2>/dev/null || true
+                cp "$ICON_SRC" "$d/ic_launcher.png" 2>/dev/null || true
+                cp "$ICON_SRC" "$d/ic_launcher_round.png" 2>/dev/null || true
+              fi
+            done
           fi
 
       - name: Build Debug APK
