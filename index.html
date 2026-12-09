@@ -1054,4 +1054,765 @@ function renderMonthDetail() {
 }
 
 function openAddDayModal() {
-  var daysAr = ['الأحد', 'الإثنين', 'الث
+  var daysAr = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  document.getElementById('inp-day-name').value = daysAr[new Date().getDay()];
+  document.getElementById('inp-day-greg').value = document.getElementById('greg-display').innerText;
+  document.getElementById('inp-day-hijri').value = document.getElementById('hijri-display').innerText;
+  openModal('modal-day');
+}
+
+function addAttDay() {
+  var dayName = document.getElementById('inp-day-name').value;
+  var greg = document.getElementById('inp-day-greg').value;
+  var hijri = document.getElementById('inp-day-hijri').value;
+  var records = {};
+  var notes = {};
+  getClass().students.forEach(function(st) { records[st.id] = 'H'; notes[st.id] = ''; });
+  var newDay = { id: Date.now(), dayName: dayName, greg: greg, hijri: hijri, records: records, notes: notes, prepared: false };
+  getMonth().days.push(newDay);
+  saveDB(); closeModals();
+  cur.dayId = newDay.id; cur.stepIdx = 0;
+  navigate('screen-step-att', dayName + ' - تحضير فردي');
+}
+
+function renderStepAtt() {
+  var day = getMonth().days.find(function(d) { return d.id === cur.dayId; });
+  if (!day.notes) day.notes = {};
+  var students = getClass().students;
+  if (!students.length) {
+    document.getElementById('step-student-name').innerText = 'لا يوجد طلاب في هذا الصف';
+    return;
+  }
+  if (cur.stepIdx < 0) cur.stepIdx = 0;
+  if (cur.stepIdx >= students.length) cur.stepIdx = students.length - 1;
+
+  var st = students[cur.stepIdx];
+  document.getElementById('step-day-banner').innerText = day.dayName + ' | ' + day.greg + ' (' + day.hijri + ')';
+  document.getElementById('step-seq').innerText = (cur.stepIdx + 1) + ' / ' + students.length;
+  document.getElementById('step-student-name').innerText = st.name;
+
+  var cH = 0, cG = 0, cM = 0;
+  students.forEach(function(s) {
+    var v = day.records[s.id] || 'H';
+    if (v === 'H') cH++; else if (v === 'G') cG++; else if (v === 'M') cM++;
+  });
+  document.getElementById('step-cnt-H').innerText = cH;
+  document.getElementById('step-cnt-G').innerText = cG;
+  document.getElementById('step-cnt-M').innerText = cM;
+
+  var curSt = day.records[st.id] || 'H';
+  document.getElementById('box-H').classList.toggle('active-choice', curSt === 'H');
+  document.getElementById('box-G').classList.toggle('active-choice', curSt === 'G');
+  document.getElementById('box-M').classList.toggle('active-choice', curSt === 'M');
+  document.getElementById('step-note-input').value = day.notes[st.id] || '';
+}
+
+function pickStepStatus(code) {
+  var day = getMonth().days.find(function(d) { return d.id === cur.dayId; });
+  var st = getClass().students[cur.stepIdx];
+  day.records[st.id] = code;
+  day.prepared = true;
+  saveDB();
+  renderStepAtt();
+}
+
+function nextStudentStep() {
+  var day = getMonth().days.find(function(d) { return d.id === cur.dayId; });
+  day.prepared = true;
+  saveDB();
+  var students = getClass().students;
+  if (cur.stepIdx < students.length - 1) {
+    cur.stepIdx++;
+    renderStepAtt();
+  } else {
+    showToast('تم إنهاء تحضير جميع طلاب الصف');
+  }
+}
+
+function prevStudentStep() {
+  if (cur.stepIdx > 0) {
+    cur.stepIdx--;
+    renderStepAtt();
+  }
+}
+
+function focusStepNote() { document.getElementById('step-note-input').focus(); }
+
+function saveStepNote(val) {
+  var day = getMonth().days.find(function(d) { return d.id === cur.dayId; });
+  if (!day.notes) day.notes = {};
+  var st = getClass().students[cur.stepIdx];
+  day.notes[st.id] = val;
+  saveDB();
+}
+
+function labelFor(code) {
+  if (code === 'H') return 'ح';
+  if (code === 'G') return 'غ';
+  if (code === 'M') return 'م';
+  return 'ح';
+}
+
+/* ---------------- الضغط الطويل لتعديل حالة الطالب ---------------- */
+function bindLongPressOnStudentCells() {
+  var cells = document.querySelectorAll('.lp-day-student');
+  cells.forEach(function(cell) {
+    var stId = Number(cell.getAttribute('data-sid'));
+    var longPressed = false;
+    var timer = null;
+
+    var startPress = function() {
+      longPressed = false;
+      timer = setTimeout(function() {
+        longPressed = true;
+        openQuickStatusModal(stId);
+      }, 520);
+    };
+
+    var cancelPress = function() {
+      if (timer) { clearTimeout(timer); timer = null; }
+    };
+
+    cell.addEventListener('touchstart', startPress, { passive: true });
+    cell.addEventListener('touchend', cancelPress);
+    cell.addEventListener('touchmove', cancelPress);
+    cell.addEventListener('mousedown', startPress);
+    cell.addEventListener('mouseup', cancelPress);
+    cell.addEventListener('mouseleave', cancelPress);
+    cell.addEventListener('click', function() {
+      if (!longPressed) openStudentProfile(stId);
+    });
+  });
+}
+
+function openQuickStatusModal(stId) {
+  var st = getClass().students.find(function(s) { return s.id === stId; });
+  if (!st) return;
+  cur.quickStudentId = stId;
+  document.getElementById('quick-status-student-title').innerText = 'الطالب: ' + st.name;
+  openModal('modal-quick-status');
+}
+
+function applyQuickStudentStatus(code) {
+  if (!cur.quickStudentId) return;
+  var day = getMonth().days.find(function(d) { return d.id === cur.dayId; });
+  day.records[cur.quickStudentId] = code;
+  day.prepared = true;
+  saveDB();
+  closeModals();
+  renderDayAtt();
+  showToast('تم تحديث حالة الطالب');
+}
+
+function renderDayAtt() {
+  var day = getMonth().days.find(function(d) { return d.id === cur.dayId; });
+  var students = getClass().students;
+  var cH = 0, cM = 0, cG = 0;
+  students.forEach(function(st) {
+    var stVal = day.records[st.id] || 'H';
+    if (stVal === 'H') cH++; else if (stVal === 'M') cM++; else if (stVal === 'G') cG++;
+  });
+  document.getElementById('cnt-all').innerText = students.length;
+  document.getElementById('cnt-H').innerText = cH;
+  document.getElementById('cnt-M').innerText = cM;
+  document.getElementById('cnt-G').innerText = cG;
+
+  var boxes = document.querySelectorAll('#screen-day-att .stat-box');
+  for (var i = 0; i < boxes.length; i++) boxes[i].classList.remove('selected');
+  var selBox = document.getElementById('filter-' + cur.filter);
+  if (selBox) selBox.classList.add('selected');
+
+  var tbody = document.getElementById('day-att-tbody');
+  tbody.innerHTML = '';
+  students.forEach(function(st, idx) {
+    var val = day.records[st.id] || 'H';
+    if (cur.filter !== 'ALL' && val !== cur.filter) return;
+    tbody.innerHTML += '<tr>' +
+      '<td><b>' + (idx + 1) + '</b></td>' +
+      '<td class="name-col lp-day-student" data-sid="' + st.id + '">' + st.name + '</td>' +
+      '<td><span class="status-badge st-' + val.toLowerCase() + '" onclick="toggleAtt(' + st.id + ')">' + labelFor(val) + '</span></td>' +
+      '</tr>';
+  });
+  bindLongPressOnStudentCells();
+}
+
+function toggleAtt(stId) {
+  var day = getMonth().days.find(function(d) { return d.id === cur.dayId; });
+  var order = ['H', 'G', 'M'];
+  var current = day.records[stId] || 'H';
+  day.records[stId] = order[(order.indexOf(current) + 1) % 3];
+  day.prepared = true;
+  saveDB(); renderDayAtt();
+}
+
+function filterAtt(type) { cur.filter = type; renderDayAtt(); }
+
+function openStudentProfile(stId) {
+  var st = getClass().students.find(function(s) { return s.id === stId; });
+  var m = getMonth();
+  document.getElementById('prof-name').innerText = st.name;
+  var cH = 0, cM = 0, cG = 0;
+  var tbody = document.getElementById('prof-tbody');
+  tbody.innerHTML = '';
+  m.days.forEach(function(d) {
+    var val = d.records[stId] || 'H';
+    if (val === 'H') cH++; else if (val === 'M') cM++; else if (val === 'G') cG++;
+    var noteText = (d.notes && d.notes[stId]) ? d.notes[stId] : '-';
+    tbody.innerHTML += '<tr><td>' + d.dayName + '</td><td>' + d.greg + '</td><td><span class="status-badge st-' + val.toLowerCase() + '">' + labelFor(val) + '</span></td><td>' + noteText + '</td></tr>';
+  });
+  document.getElementById('prof-H').innerText = cH;
+  document.getElementById('prof-M').innerText = cM;
+  document.getElementById('prof-G').innerText = cG;
+  navigate('screen-student-profile', 'بيانات الطالب');
+}
+
+function showMonthAttStats() {
+  var m = getMonth();
+  document.getElementById('total-lectures-banner').innerText = 'إجمالي عدد الحصص / الأيام: ' + m.days.length;
+  var tbody = document.getElementById('att-stats-tbody');
+  tbody.innerHTML = '';
+  getClass().students.forEach(function(st) {
+    var cH = 0, cM = 0, cG = 0;
+    m.days.forEach(function(d) {
+      var val = d.records[st.id] || 'H';
+      if (val === 'H') cH++; else if (val === 'M') cM++; else if (val === 'G') cG++;
+    });
+    tbody.innerHTML += '<tr><td class="name-col" onclick="openStudentProfile(' + st.id + ')">' + st.name + '</td><td class="c-yellow"><b>' + cM + '</b></td><td class="c-red"><b>' + cG + '</b></td><td class="c-green"><b>' + cH + '</b></td></tr>';
+  });
+  navigate('screen-att-stats', 'إحصائية الحضور والغياب');
+}
+
+function applyGradePreset() {
+  var parts = document.getElementById('sel-grade-preset').value.split('|');
+  if (parts[0] !== 'custom') document.getElementById('inp-grade-title').value = parts[0];
+  document.getElementById('inp-grade-max').value = parts[1];
+}
+
+function addGradeItem() {
+  var title = document.getElementById('inp-grade-title').value.trim();
+  var max = Number(document.getElementById('inp-grade-max').value) || 20;
+  if (!title) return;
+  var newItem = { id: Date.now(), title: title, max: max, scores: {} };
+  getMonth().gradeItems.push(newItem);
+  saveDB(); closeModals();
+  cur.gradeItemId = newItem.id;
+  navigate('screen-grade-entry', title + ' (' + max + ')');
+}
+
+function getManualExamKey(clsId, termName, subId, stId) {
+  return clsId + '__' + termName + '__' + subId + '__' + stId;
+}
+
+function getManualExamScore(stId) {
+  var cls = getClass();
+  var sub = getSubject();
+  if (!cls || !sub || !memDB.termExams) return 0;
+  var key = getManualExamKey(cls.id, cur.term, sub.id, stId);
+  return Number(memDB.termExams[key] || 0);
+}
+
+function setManualExamScore(stId, val) {
+  var cls = getClass();
+  var sub = getSubject();
+  if (!cls || !sub) return;
+  if (!memDB.termExams) memDB.termExams = {};
+  var key = getManualExamKey(cls.id, cur.term, sub.id, stId);
+  memDB.termExams[key] = val === '' ? 0 : Number(val);
+  saveDB();
+  renderSubjectSummary();
+  renderConsolidatedSheet();
+}
+
+function renderGradeEntry() {
+  var item = getMonth().gradeItems.find(function(g) { return g.id === cur.gradeItemId; });
+  document.getElementById('grade-entry-banner').innerText = item.title + ' - الدرجة القصوى: ' + item.max;
+  var tbody = document.getElementById('grade-entry-tbody');
+  tbody.innerHTML = '';
+  getClass().students.forEach(function(st, idx) {
+    var val = item.scores[st.id] !== undefined ? item.scores[st.id] : '';
+    tbody.innerHTML += '<tr>' +
+      '<td><b>' + (idx + 1) + '</b></td>' +
+      '<td class="name-col">' + st.name + '</td>' +
+      '<td><input type="number" class="grade-input" max="' + item.max + '" min="0" value="' + val + '" onchange="updateScore(' + st.id + ', this.value)"></td>' +
+      '</tr>';
+  });
+}
+
+function updateScore(stId, val) {
+  var item = getMonth().gradeItems.find(function(g) { return g.id === cur.gradeItemId; });
+  item.scores[st.id] = val === '' ? undefined : Number(val);
+  saveDB();
+}
+
+function showMonthGradeStats() {
+  var m = getMonth();
+  var maxTotal = m.gradeItems.reduce(function(sum, g) { return sum + g.max; }, 0);
+  document.getElementById('grade-max-banner').innerText = 'عدد التقييمات = ' + m.gradeItems.length + ' | الدرجة القصوى = ' + maxTotal;
+  var tbody = document.getElementById('grade-stats-tbody');
+  tbody.innerHTML = '';
+  getClass().students.forEach(function(st) {
+    var total = 0;
+    m.gradeItems.forEach(function(g) { if (g.scores[st.id] !== undefined) total += g.scores[st.id]; });
+    var pct = maxTotal > 0 ? Math.round((total / maxTotal) * 100) : 0;
+    tbody.innerHTML += '<tr><td class="name-col">' + st.name + '</td><td style="color:#1d4ed8; font-weight:bold;">' + total + '</td><td class="c-green"><b>' + pct + '%</b></td></tr>';
+  });
+  navigate('screen-grade-stats', 'تقييم درجات الشهر');
+}
+
+function getMonthCategoryScore(monthObj, stId, catKey) {
+  var sum = 0;
+  (monthObj.gradeItems || []).forEach(function(g) {
+    var match = false;
+    if (catKey === 'WAJIB' && g.title.indexOf('واجب') !== -1) match = true;
+    else if (catKey === 'MUNAQASHA' && g.title.indexOf('مناقشة') !== -1) match = true;
+    else if (catKey === 'MOWAZABA' && g.title.indexOf('مواظبة') !== -1) match = true;
+    else if (catKey === 'EXAM' && g.title.indexOf('اختبار') !== -1) match = true;
+    if (match && g.scores && g.scores[stId] !== undefined) sum += Number(g.scores[stId]);
+  });
+  return sum;
+}
+
+function getMonthTotalScore(monthObj, stId) {
+  var sum = 0;
+  (monthObj.gradeItems || []).forEach(function(g) {
+    if (g.scores && g.scores[stId] !== undefined) sum += Number(g.scores[stId]);
+  });
+  return sum;
+}
+
+function openClassMonthsSheet() {
+  navigate('screen-class-months-sheet', 'كشف الصف (من الأشهر)');
+}
+
+function renderClassMonthsSheet() {
+  var cls = getClass();
+  var subs = cls.subjects.filter(function(s) { return s.term === cur.term; });
+  var allMonths = [];
+  subs.forEach(function(s) {
+    (s.months || []).forEach(function(m) {
+      allMonths.push({ subName: s.name, monthObj: m });
+    });
+  });
+
+  document.getElementById('class-months-banner').innerText = cls.name + ' - ' + cur.term + ' | عدد الأشهر المسجلة: ' + allMonths.length;
+  var thead = document.getElementById('thead-class-months');
+  var tbody = document.getElementById('tbody-class-months');
+
+  var h1 = '<tr><th rowspan="2">م</th><th rowspan="2">إسم الطالب</th>';
+  var h2 = '<tr>';
+  allMonths.forEach(function(item) {
+    h1 += '<th colspan="5" class="sub-group-hdr">' + item.subName + ' - ' + item.monthObj.name + '</th>';
+    h2 += '<th>واجب</th><th>مناقشة</th><th>مواظبة</th><th>اختبار</th><th>المجموع</th>';
+  });
+  h1 += '</tr>'; h2 += '</tr>';
+  thead.innerHTML = h1 + h2;
+
+  tbody.innerHTML = '';
+  cls.students.forEach(function(st, idx) {
+    var rowHtml = '<tr><td><b>' + (idx + 1) + '</b></td><td class="name-col">' + st.name + '</td>';
+    allMonths.forEach(function(item) {
+      var mObj = item.monthObj;
+      var w = getMonthCategoryScore(mObj, st.id, 'WAJIB');
+      var mq = getMonthCategoryScore(mObj, st.id, 'MUNAQASHA');
+      var mw = getMonthCategoryScore(mObj, st.id, 'MOWAZABA');
+      var ex = getMonthCategoryScore(mObj, st.id, 'EXAM');
+      var tot = getMonthTotalScore(mObj, st.id);
+      rowHtml += '<td>' + w + '</td><td>' + mq + '</td><td>' + mw + '</td><td>' + ex + '</td><td><b>' + tot + '</b></td>';
+    });
+    rowHtml += '</tr>';
+    tbody.innerHTML += rowHtml;
+  });
+}
+
+function openSubjectMonthsSummary() {
+  if (!getSubject() && getClass() && getClass().subjects.length) {
+    var firstSub = getClass().subjects.find(function(s) { return s.term === cur.term; }) || getClass().subjects[0];
+    if (firstSub) cur.subjectId = firstSub.id;
+  }
+  if (!getSubject()) { showToast('أضف مادة أولاً'); return; }
+  navigate('screen-subject-summary', 'محصلة المادة - ' + getSubject().name);
+}
+
+/* محصلة المادة: مجموع الشهر 1 + 2 + 3 ثم محصلة الشهر بالقسمة على 15 لثلاثة الأشهر + اختبار مضاف يدوياً من الكشف التفصيلي = المجموع النهائي */
+function renderSubjectSummary() {
+  var cls = getClass();
+  var sub = getSubject();
+  var months = sub.months || [];
+  var nMonths = months.length;
+  var divisor = (nMonths === 3) ? 15 : (nMonths > 0 ? (5 * nMonths) : 15);
+
+  document.getElementById('subject-summary-banner').innerText =
+    sub.name + ' (' + cur.term + ') | محصلة الشهر = مجموع الأشهر ÷ ' + divisor + ' | الاختبار يُدخل يدوياً من كشف الفصل التفصيلي';
+
+  var thead = document.getElementById('thead-subject-summary');
+  var tbody = document.getElementById('tbody-subject-summary');
+
+  var thHtml = '<tr><th>م</th><th>الاسم</th>';
+  var showCols = Math.max(3, nMonths);
+  for (var c = 0; c < showCols; c++) {
+    thHtml += '<th>مجموع الشهر ' + (c + 1) + '</th>';
+  }
+  thHtml += '<th>محصلة الشهر (÷' + divisor + ')</th><th>اختبار</th><th>المجموع النهائي</th></tr>';
+  thead.innerHTML = thHtml;
+
+  tbody.innerHTML = '';
+  cls.students.forEach(function(st, idx) {
+    var monthsSum = 0;
+    var colsHtml = '';
+    for (var i = 0; i < showCols; i++) {
+      var mTot = months[i] ? getMonthTotalScore(months[i], st.id) : 0;
+      monthsSum += mTot;
+      colsHtml += '<td>' + mTot + '</td>';
+    }
+    var mohassala = Number((monthsSum / divisor).toFixed(2));
+    var manualExam = getManualExamScore(st.id);
+    var finalTotal = Number((mohassala + manualExam).toFixed(2));
+    tbody.innerHTML += '<tr>' +
+      '<td><b>' + (idx + 1) + '</b></td>' +
+      '<td class="name-col">' + st.name + '</td>' +
+      colsHtml +
+      '<td style="color:var(--primary); font-weight:bold;">' + mohassala + '</td>' +
+      '<td><b>' + manualExam + '</b></td>' +
+      '<td class="c-green"><b>' + finalTotal + '</b></td>' +
+      '</tr>';
+  });
+}
+
+function openTermAllSubjectsSheet() {
+  cur.consolidatedMode = 'TERM';
+  navigate('screen-consolidated-sheet', 'كشف ' + cur.term + ' التفصيلي');
+}
+
+function getStudentSubjectBreakdown(subObj, stId) {
+  var months = subObj.months || [];
+  var nMonths = months.length;
+  var divisor = (nMonths === 3) ? 15 : (nMonths > 0 ? (5 * nMonths) : 15);
+  var monthsSum = 0;
+  months.forEach(function(m) {
+    monthsSum += getMonthTotalScore(m, stId);
+  });
+  var mohassala = Number((monthsSum / divisor).toFixed(2));
+  var cls = getClass();
+  var key = getManualExamKey(cls.id, cur.term, subObj.id, stId);
+  var exam = Number((memDB.termExams && memDB.termExams[key]) || 0);
+  var total = Number((mohassala + exam).toFixed(2));
+  return { mohassala: mohassala, exam: exam, total: total };
+}
+
+function renderConsolidatedSheet() {
+  var cls = getClass();
+  var thead = document.getElementById('thead-consolidated');
+  var tbody = document.getElementById('tbody-consolidated');
+
+  if (cur.consolidatedMode === 'ANNUAL') {
+    document.getElementById('consolidated-banner').innerText = cls.name + ' - الكشف العام الشامل (الفصل الأول + الفصل الثاني)';
+    var t1Subs = cls.subjects.filter(function(s) { return s.term === 'الفصل الأول'; });
+    var t2Subs = cls.subjects.filter(function(s) { return s.term === 'الفصل الثاني'; });
+
+    var h1 = '<tr><th rowspan="3">م</th><th rowspan="3">إسم الطالب</th>';
+    if (t1Subs.length) h1 += '<th colspan="' + (t1Subs.length * 3 + 1) + '" class="sub-group-hdr">الفصل الأول</th>';
+    if (t2Subs.length) h1 += '<th colspan="' + (t2Subs.length * 3 + 1) + '" class="sub-group-hdr">الفصل الثاني</th>';
+    h1 += '<th rowspan="3">المجموع العام</th></tr>';
+
+    var h2 = '<tr>';
+    t1Subs.forEach(function(s) { h2 += '<th colspan="3">' + s.name + '</th>'; });
+    if (t1Subs.length) h2 += '<th rowspan="2">مجموع ف1</th>';
+    t2Subs.forEach(function(s) { h2 += '<th colspan="3">' + s.name + '</th>'; });
+    if (t2Subs.length) h2 += '<th rowspan="2">مجموع ف2</th>';
+    h2 += '</tr>';
+
+    var h3 = '<tr>';
+    t1Subs.forEach(function() { h3 += '<th>محصلة</th><th>اختبار</th><th>مجموع</th>'; });
+    t2Subs.forEach(function() { h3 += '<th>محصلة</th><th>اختبار</th><th>مجموع</th>'; });
+    h3 += '</tr>';
+
+    thead.innerHTML = h1 + h2 + h3;
+
+    tbody.innerHTML = '';
+    cls.students.forEach(function(st, idx) {
+      var sum1 = 0, sum2 = 0;
+      var c1Html = '', c2Html = '';
+      t1Subs.forEach(function(s) {
+        var b = getStudentSubjectBreakdown(s, st.id);
+        sum1 += b.total;
+        c1Html += '<td>' + b.mohassala + '</td><td>' + b.exam + '</td><td><b>' + b.total + '</b></td>';
+      });
+      if (t1Subs.length) c1Html += '<td><b>' + Number(sum1.toFixed(2)) + '</b></td>';
+
+      t2Subs.forEach(function(s) {
+        var b = getStudentSubjectBreakdown(s, st.id);
+        sum2 += b.total;
+        c2Html += '<td>' + b.mohassala + '</td><td>' + b.exam + '</td><td><b>' + b.total + '</b></td>';
+      });
+      if (t2Subs.length) c2Html += '<td><b>' + Number(sum2.toFixed(2)) + '</b></td>';
+
+      var grand = Number((sum1 + sum2).toFixed(2));
+      tbody.innerHTML += '<tr><td><b>' + (idx + 1) + '</b></td><td class="name-col">' + st.name + '</td>' + c1Html + c2Html + '<td style="color:var(--primary); font-weight:800;">' + grand + '</td></tr>';
+    });
+  } else {
+    document.getElementById('consolidated-banner').innerText = cls.name + ' - ' + cur.term + ' (أدخل الاختبار يدوياً لكل طالب؛ يظهر في محصلة المادة والكشف العام)';
+    var subs = cls.subjects.filter(function(s) { return s.term === cur.term; });
+
+    var h1 = '<tr><th rowspan="2">م</th><th rowspan="2">الاسم</th>';
+    var h2 = '<tr>';
+    subs.forEach(function(s) {
+      h1 += '<th colspan="3" class="sub-group-hdr">' + s.name + '</th>';
+      h2 += '<th>محصلة</th><th>اختبار (يدوي)</th><th>مجموع</th>';
+    });
+    h1 += '<th rowspan="2">المجموع الكلي</th></tr>';
+    h2 += '</tr>';
+    thead.innerHTML = h1 + h2;
+
+    tbody.innerHTML = '';
+    cls.students.forEach(function(st, idx) {
+      var totAll = 0;
+      var cols = '';
+      subs.forEach(function(s) {
+        var b = getStudentSubjectBreakdown(s, st.id);
+        totAll += b.total;
+        var exKey = getManualExamKey(cls.id, cur.term, s.id, st.id);
+        var curExVal = (memDB.termExams && memDB.termExams[exKey] !== undefined) ? memDB.termExams[exKey] : 0;
+        cols += '<td>' + b.mohassala + '</td>' +
+                '<td><input type="number" class="grade-input" min="0" max="100" step="0.5" value="' + curExVal + '" onchange="updateTermDetailedExam(\'' + exKey + '\', this.value)"></td>' +
+                '<td><b>' + b.total + '</b></td>';
+      });
+      tbody.innerHTML += '<tr><td><b>' + (idx + 1) + '</b></td><td class="name-col">' + st.name + '</td>' + cols + '<td style="color:var(--primary); font-weight:800;">' + Number(totAll.toFixed(2)) + '</td></tr>';
+    });
+  }
+}
+
+function updateTermDetailedExam(exKey, val) {
+  if (!memDB.termExams) memDB.termExams = {};
+  memDB.termExams[exKey] = val === '' ? 0 : Number(val);
+  saveDB();
+  renderConsolidatedSheet();
+  if (getSubject()) renderSubjectSummary();
+}
+
+/* ---------------- التصدير (Excel و PDF والتصدير الكلي للجهاز) ---------------- */
+function exportMonthCombinedExcel() {
+  var cls = getClass();
+  var sub = getSubject();
+  var m = getMonth();
+  var csv = "\uFEFF";
+  csv += "م,إسم الطالب,حاضر (ح),غائب (غ),مريض/م (م)";
+  m.gradeItems.forEach(function(g) { csv += ',"' + g.title + ' (' + g.max + ')"'; });
+  csv += ",مجموع الدرجات\n";
+
+  cls.students.forEach(function(st, idx) {
+    var cH = 0, cG = 0, cM = 0;
+    m.days.forEach(function(d) {
+      var val = d.records[st.id] || 'H';
+      if (val === 'H') cH++; else if (val === 'G') cG++; else if (val === 'M') cM++;
+    });
+    var gSum = 0;
+    var gCols = '';
+    m.gradeItems.forEach(function(g) {
+      var sc = g.scores[st.id] !== undefined ? Number(g.scores[st.id]) : 0;
+      gSum += sc;
+      gCols += ',' + sc;
+    });
+    csv += (idx + 1) + ',"' + st.name + '",' + cH + ',' + cG + ',' + cM + gCols + ',' + gSum + '\n';
+  });
+
+  downloadFile(csv, cls.name + '_' + sub.name + '_' + m.name + '_حضور_ودرجات.csv', 'text/csv;charset=utf-8;');
+  showToast('تم حفظ ملف Excel في مجلد التنزيلات (Downloads) على جهازك');
+}
+
+function exportMonthCombinedPDF() { exportPDFDocument('حضور ودرجات الشهر'); }
+
+function exportPDFDocument(titleText) {
+  showToast('جاري فتح نافذة ' + titleText + ' — اختر حفظ كـ PDF');
+  setTimeout(function() { window.print(); }, 120);
+}
+
+function exportTableCSV(type) {
+  var cls = getClass();
+  var m = getMonth();
+  var csv = "\uFEFF";
+  if (type === 'att') {
+    csv += "م,إسم الطالب,مريض/م (م),غائب (غ),حاضر (ح)\n";
+    cls.students.forEach(function(st, idx) {
+      var cH = 0, cM = 0, cG = 0;
+      m.days.forEach(function(d) {
+        var val = d.records[st.id] || 'H';
+        if (val === 'H') cH++; else if (val === 'M') cM++; else if (val === 'G') cG++;
+      });
+      csv += (idx + 1) + ',"' + st.name + '",' + cM + ',' + cG + ',' + cH + '\n';
+    });
+  } else {
+    var headers = ["م", "إسم الطالب"];
+    m.gradeItems.forEach(function(g) { headers.push(g.title + " (" + g.max + ")"); });
+    headers.push("المجموع", "النسبة %");
+    csv += headers.join(",") + "\n";
+    var maxTotal = m.gradeItems.reduce(function(sum, g) { return sum + g.max; }, 0);
+    cls.students.forEach(function(st, idx) {
+      var total = 0;
+      var cols = m.gradeItems.map(function(g) {
+        var sc = g.scores[st.id] !== undefined ? Number(g.scores[st.id]) : 0;
+        total += sc;
+        return sc;
+      });
+      var pct = maxTotal > 0 ? Math.round((total / maxTotal) * 100) : 0;
+      csv += (idx + 1) + ',"' + st.name + '",' + cols.join(",") + ',' + total + ',' + pct + '%\n';
+    });
+  }
+  downloadFile(csv, cls.name + '_' + m.name + '_' + (type === 'att' ? 'الحضور' : 'الدرجات') + '.csv', 'text/csv;charset=utf-8;');
+  showToast('تم حفظ ملف Excel في مجلد التنزيلات (Downloads) على جهازك');
+}
+
+function exportTableElementCSV(tableId, filename) {
+  var tbl = document.getElementById(tableId);
+  var csv = "\uFEFF";
+  for (var r = 0; r < tbl.rows.length; r++) {
+    var rowVals = [];
+    for (var c = 0; c < tbl.rows[r].cells.length; c++) {
+      var inp = tbl.rows[r].cells[c].querySelector('input');
+      var txt = inp ? inp.value : tbl.rows[r].cells[c].innerText;
+      txt = String(txt || '').replace(/\n/g, ' ').replace(/"/g, '""');
+      rowVals.push('"' + txt + '"');
+    }
+    csv += rowVals.join(",") + "\n";
+  }
+  downloadFile(csv, filename, 'text/csv;charset=utf-8;');
+  showToast('تم حفظ ملف Excel في مجلد التنزيلات (Downloads)');
+}
+
+function exportClassMonthsExcel() { exportTableElementCSV('tbl-class-months', getClass().name + '_' + cur.term + '_كشف_الصف.csv'); }
+
+function exportSubjectSummaryExcel() {
+  var tbl = document.querySelector('#screen-subject-summary table');
+  var csv = "\uFEFF";
+  for (var r = 0; r < tbl.rows.length; r++) {
+    var rowVals = [];
+    for (var c = 0; c < tbl.rows[r].cells.length; c++) {
+      var txt = tbl.rows[r].cells[c].innerText.replace(/\n/g, ' ').replace(/"/g, '""');
+      rowVals.push('"' + txt + '"');
+    }
+    csv += rowVals.join(",") + "\n";
+  }
+  downloadFile(csv, getSubject().name + '_محصلة_المادة.csv', 'text/csv;charset=utf-8;');
+  showToast('تم حفظ محصلة المادة Excel في مجلد التنزيلات (Downloads)');
+}
+
+function exportConsolidatedExcel() {
+  var tbl = document.querySelector('#screen-consolidated-sheet table');
+  var csv = "\uFEFF";
+  for (var r = 0; r < tbl.rows.length; r++) {
+    var rowVals = [];
+    for (var c = 0; c < tbl.rows[r].cells.length; c++) {
+      var inp = tbl.rows[r].cells[c].querySelector('input');
+      var txt = inp ? inp.value : tbl.rows[r].cells[c].innerText;
+      txt = String(txt || '').replace(/\n/g, ' ').replace(/"/g, '""');
+      rowVals.push('"' + txt + '"');
+    }
+    csv += rowVals.join(",") + "\n";
+  }
+  var title = cur.consolidatedMode === 'ANNUAL' ? 'كشف_عام_الفصلين.csv' : ('كشف_' + cur.term + '_التفصيلي.csv');
+  downloadFile(csv, title, 'text/csv;charset=utf-8;');
+  showToast('تم حفظ الكشف Excel في مجلد التنزيلات (Downloads)');
+}
+
+function downloadFile(content, filename, mime) {
+  try {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function() { URL.revokeObjectURL(url); }, 2500);
+  } catch(e) {}
+}
+
+function exportFullBackupToDevice() {
+  var filename = "نسخة_الشامي_الكاملة_" + today.toISOString().slice(0, 10) + ".json";
+  var jsonStr = JSON.stringify(memDB, null, 2);
+  downloadFile(jsonStr, filename, "application/octet-stream");
+  document.getElementById('txt-backup-json').value = jsonStr;
+  document.getElementById('modal-backup-export').setAttribute('data-filename', filename);
+  openModal('modal-backup-export');
+  showToast('تم إرسال النسخة الكاملة لملفات الجهاز (Downloads)');
+}
+
+function retryDownloadBackup() {
+  var modal = document.getElementById('modal-backup-export');
+  var filename = modal.getAttribute('data-filename') || 'نسخة_الشامي_الكاملة.json';
+  var jsonStr = document.getElementById('txt-backup-json').value;
+  var uri = 'data:application/json;charset=utf-8,' + encodeURIComponent(jsonStr);
+  var a = document.createElement('a');
+  a.href = uri;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  showToast('تم إرسال أمر الحفظ إلى الجهاز');
+}
+
+function copyBackupText() {
+  var txt = document.getElementById('txt-backup-json').value;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function() { showToast('تم نسخ النسخة الكاملة'); });
+  } else {
+    var el = document.getElementById('txt-backup-json');
+    el.select();
+    document.execCommand('copy');
+    showToast('تم نسخ النسخة الكاملة');
+  }
+}
+
+function shareBackupFile() {
+  var modal = document.getElementById('modal-backup-export');
+  var filename = modal.getAttribute('data-filename') || 'نسخة_الشامي_الكاملة.json';
+  var jsonStr = document.getElementById('txt-backup-json').value;
+  try {
+    var file = new File([jsonStr], filename, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+      navigator.share({ title: filename, files: [file] }).catch(function() {});
+      return;
+    }
+  } catch(e) {}
+  if (navigator.share) {
+    navigator.share({ title: filename, text: jsonStr }).catch(function() {});
+  } else {
+    copyBackupText();
+  }
+}
+
+function renderCurrentScreen(id) {
+  if (id === 'screen-years') renderYears();
+  if (id === 'screen-classes-students') renderClassesForStudents();
+  if (id === 'screen-students-roster') renderRoster();
+  if (id === 'screen-term-classes') renderTermClasses();
+  if (id === 'screen-subjects') renderSubjects();
+  if (id === 'screen-months') renderMonths();
+  if (id === 'screen-month-detail') renderMonthDetail();
+  if (id === 'screen-step-att') renderStepAtt();
+  if (id === 'screen-day-att') renderDayAtt();
+  if (id === 'screen-grade-entry') renderGradeEntry();
+  if (id === 'screen-class-months-sheet') renderClassMonthsSheet();
+  if (id === 'screen-subject-summary') renderSubjectSummary();
+  if (id === 'screen-consolidated-sheet') renderConsolidatedSheet();
+}
+
+/* استعادة الجلسة الأخيرة عند انطفاء الجهاز أو إغلاقه */
+(function initApp() {
+  if (memDB.lastSession && memDB.lastSession.navStack && memDB.lastSession.navStack.length) {
+    navStack = memDB.lastSession.navStack;
+    cur = Object.assign(cur, memDB.lastSession.cur || {});
+    var topItem = navStack[navStack.length - 1];
+    showOnlyScreen(topItem.id, topItem.title);
+  } else {
+    showOnlyScreen('screen-home', 'إدارة الصف');
+  }
+
+  if (memDB.security && memDB.security.enabled && memDB.security.password) {
+    document.getElementById('lock-screen').classList.add('active');
+  }
+})();
+</script>
+</body>
+</html>
